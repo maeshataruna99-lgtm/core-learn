@@ -1,5 +1,6 @@
 import type { LabPart, LabProject, LabScreen } from '../../core/lab.ts';
 import { mgsShots } from './mgsShots.generated.ts';
+import { mgsWorkflow } from './mgsWorkflow.ts';
 
 // Build walkthrough of core-learn-technical (MGS Backend Developer practice). The screenshots are real output
 // from that repo: terminal runs, HTTP calls against the built API and its source files, captured by
@@ -493,4 +494,5 @@ export const mgsLab: LabProject = {
   captures: mgsShots,
   parts,
   screens,
+  workflow: mgsWorkflow,
 };
