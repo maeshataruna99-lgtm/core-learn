@@ -423,4 +423,160 @@ return new Date(createdAt.getTime() + SLA_HOURS[priority] * HOUR_MS);`,
           id: 'Tidak, ia hanya membuatnya bisa direview. Test terhadap kebijakan tertulis (4, 24, 72 jam) yang membuktikannya.' } },
     ],
   },
+  {
+    id: 'mgs-case-request-id',
+    title: { en: 'Case 11: Tracing one request without leaking anything', id: 'Kasus 11: Melacak satu request tanpa membocorkan apa pun' },
+    what: {
+      en: 'A user reports an error "around 10:14". The API correctly answered a generic 500, so the response holds nothing to search for, and the log has hundreds of errors at that time. Hiding details removed the only link between what the user saw and what the server logged.',
+      id: 'User melaporkan error "sekitar jam 10:14". API dengan benar menjawab 500 generik, jadi respons tidak berisi apa pun untuk dicari, dan log punya ratusan error di jam itu. Menyembunyikan detail menghapus satu-satunya penghubung antara yang dilihat user dan yang dicatat server.',
+    },
+    why: {
+      en: 'One random id per request, in the response header, the error body and every logged error, links them again while revealing nothing about the system.',
+      id: 'Satu id acak per request, di header respons, body error, dan setiap error yang dicatat, menghubungkannya kembali tanpa membuka apa pun tentang sistem.',
+    },
+    tellIt: {
+      en: 'requestIdMiddleware runs first in configureApp. It keeps a safe incoming X-Request-Id (letters, digits, . _ -, max 64) or creates a UUID, stores it in res.locals and sets the header. Both exception filters add it to the error body as requestId and prefix every error log with [id]. Tests check a fresh UUID per response, a valid caller id is kept, unsafe ones are replaced, and the error body carries the same id as the header.',
+      id: 'requestIdMiddleware berjalan pertama di configureApp. Ia mempertahankan X-Request-Id masuk yang aman (huruf, angka, . _ -, maks 64) atau membuat UUID, menyimpannya di res.locals, dan memasang header. Kedua filter exception menambahkannya ke body error sebagai requestId dan mengawali setiap log error dengan [id]. Test mengecek UUID baru per respons, id valid dari pemanggil dipertahankan, yang tidak aman diganti, dan body error membawa id yang sama dengan header.',
+    },
+    snippets: [
+      {
+        title: { en: 'Keep it safe, then echo it', id: 'Pastikan aman, lalu kembalikan' },
+        language: 'ts',
+        code: `const VALID_ID = /^[A-Za-z0-9._-]{1,64}$/;
+export function requestIdMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const incoming = req.header('X-Request-Id');
+  const id = incoming && VALID_ID.test(incoming) ? incoming : randomUUID();
+  res.locals.requestId = id;
+  res.setHeader('X-Request-Id', id);
+  next();
+}`,
+      },
+    ],
+    code: ['docs/cases/11-request-id.md', 'part2-api/src/common/request-id.ts', 'part2-api/src/common/filters/all-exceptions.filter.ts', 'part2-api/test/request-id.spec.ts'],
+    questions: [
+      { q: { en: 'Why not just put the error message in the response so the user can report it?', id: 'Kenapa tidak taruh pesan error di respons saja agar user bisa melaporkannya?' },
+        a: { en: 'The message can name tables, constraints and file paths. A random id carries no information about the system, yet points support to the full detail in the log.',
+          id: 'Pesannya bisa menyebut tabel, constraint, dan path file. Id acak tidak membawa informasi tentang sistem, tetapi mengarahkan support ke detail lengkap di log.' } },
+      { q: { en: 'Why validate an incoming X-Request-Id?', id: 'Kenapa X-Request-Id yang masuk perlu divalidasi?' },
+        a: { en: 'It goes into logs and responses. Without a format check a client could inject newlines or markup into log lines; with it, an unsafe value is simply replaced by a UUID.',
+          id: 'Nilainya masuk ke log dan respons. Tanpa cek format, klien bisa menyisipkan baris baru atau markup ke log; dengan cek, nilai yang tidak aman cukup diganti UUID.' } },
+    ],
+  },
+  {
+    id: 'mgs-case-rate-limit',
+    title: { en: 'Case 12: One client flooding the API', id: 'Kasus 12: Satu klien membanjiri API' },
+    what: {
+      en: 'A buggy script calls GET /api/v1/tickets in a tight loop. Every call runs two queries, the database slows down and every other user waits. Each request is valid, so validation does not help.',
+      id: 'Skrip yang salah memanggil GET /api/v1/tickets terus-menerus. Setiap panggilan menjalankan dua query, database melambat, dan user lain ikut menunggu. Setiap request valid, jadi validasi tidak membantu.',
+    },
+    why: {
+      en: 'The Part 1 sliding-window log fits as-is: allow max hits per window per client, never record rejected hits, and tell the client when to come back.',
+      id: 'Sliding-window log dari Part 1 langsung cocok: izinkan maksimal hit per window per klien, jangan catat hit yang ditolak, dan beri tahu klien kapan kembali.',
+    },
+    tellIt: {
+      en: 'SlidingWindowLimiter.hit(key, nowMs) returns allowed and retryAfterSec (when the oldest hit leaves the window). RateLimitGuard keys by req.ip, sets Retry-After and throws 429, which the catch-all filter shapes like every other error. The guard sits on the tickets controller only, so /health is never limited, and the limits come from validated env vars. Tests cover the limiter math, recovery after retries, per-key windows and a real 429 with Retry-After.',
+      id: 'SlidingWindowLimiter.hit(key, nowMs) mengembalikan allowed dan retryAfterSec (kapan hit tertua keluar dari window). RateLimitGuard memakai req.ip sebagai key, memasang Retry-After, dan melempar 429, yang dibentuk filter catch-all seperti error lain. Guard hanya ada di controller ticket, jadi /health tidak pernah dibatasi, dan batasnya diambil dari env yang divalidasi. Test mencakup hitungan limiter, pemulihan setelah retry, window per key, dan 429 sungguhan dengan Retry-After.',
+    },
+    snippets: [
+      {
+        title: { en: 'Guard: hit, or 429 with Retry-After', id: 'Guard: hit, atau 429 dengan Retry-After' },
+        language: 'ts',
+        code: `const { allowed, retryAfterSec } = this.limiter.hit(req.ip ?? 'unknown');
+if (allowed) return true;
+res.setHeader('Retry-After', String(retryAfterSec));
+throw new HttpException('Too many requests', HttpStatus.TOO_MANY_REQUESTS);`,
+      },
+    ],
+    code: ['docs/cases/12-rate-limit.md', 'part2-api/src/common/rate-limit/sliding-window.ts', 'part2-api/src/common/rate-limit/rate-limit.guard.ts', 'part2-api/test/rate-limit.spec.ts'],
+    questions: [
+      { q: { en: 'Why send Retry-After instead of only the 429?', id: 'Kenapa mengirim Retry-After, bukan hanya 429?' },
+        a: { en: 'It tells a well-behaved client exactly when to try again, so it backs off instead of retrying in a loop that keeps it blocked.',
+          id: 'Header itu memberi tahu klien yang patuh kapan tepatnya mencoba lagi, jadi ia mundur, bukan mencoba ulang terus yang membuatnya tetap terblokir.' } },
+      { q: { en: 'What breaks when the API runs on three instances?', id: 'Apa yang rusak saat API berjalan di tiga instance?' },
+        a: { en: 'Each instance has its own in-memory log, so the real limit becomes three times higher and resets on restart. A shared store such as Redis sorted sets, or the gateway, fixes it.',
+          id: 'Setiap instance punya log in-memory sendiri, jadi batas sebenarnya menjadi tiga kali lebih tinggi dan reset saat restart. Store bersama seperti Redis sorted set, atau gateway, memperbaikinya.' } },
+    ],
+  },
+  {
+    id: 'mgs-case-idempotency-key',
+    title: { en: 'Case 13: Double submit creates two tickets', id: 'Kasus 13: Submit ganda membuat dua ticket' },
+    what: {
+      en: 'A user double-clicks Create, or the app times out and retries. The server gets the same POST twice and creates two tickets; for payments the same bug charges twice. POST is not idempotent, and the server cannot recognise the retry.',
+      id: 'User klik dua kali tombol Create, atau aplikasi timeout lalu mencoba ulang. Server menerima POST yang sama dua kali dan membuat dua ticket; untuk pembayaran bug yang sama menagih dua kali. POST tidak idempoten, dan server tidak bisa mengenali retry-nya.',
+    },
+    why: {
+      en: 'A client-chosen Idempotency-Key names the intended action. Storing it with the response in the same transaction as the ticket, under a primary key, lets the database decide which of two racing requests wins.',
+      id: 'Idempotency-Key yang dipilih klien menamai aksi yang dimaksud. Menyimpannya bersama respons dalam transaksi yang sama dengan ticket, di bawah primary key, membuat database yang memutuskan request mana yang menang saat berlomba.',
+    },
+    tellIt: {
+      en: 'Without a key, create as before. With one: validate it, hash the body, and if the key exists replay the stored response (same hash) or answer 422 (different body). Otherwise create the ticket and the key row in one transaction. If a concurrent twin already inserted the key, P2002 rolls our ticket back and we replay the winner. Tests prove one ticket for a retry, for two concurrent requests, and a 422 for a changed body; a mutation without the P2002 branch fails.',
+      id: 'Tanpa key, create seperti biasa. Dengan key: validasi, hash body, dan jika key sudah ada putar ulang respons tersimpan (hash sama) atau jawab 422 (body beda). Jika belum, buat ticket dan baris key dalam satu transaksi. Jika kembaran yang bersamaan sudah memasukkan key, P2002 me-rollback ticket kita dan kita putar ulang respons pemenang. Test membuktikan satu ticket untuk retry, untuk dua request bersamaan, dan 422 untuk body yang berubah; mutasi tanpa cabang P2002 gagal.',
+    },
+    snippets: [
+      {
+        title: { en: 'One transaction, the key decides', id: 'Satu transaksi, key yang memutuskan' },
+        language: 'ts',
+        code: `try {
+  const ticket = await this.prisma.$transaction(async (tx) => {
+    const created = await tx.ticket.create({ data: dto, include: WITH_ASSIGNEE });
+    await tx.idempotencyKey.create({ data: { key, requestHash, response: JSON.stringify(created) } });
+    return created;
+  });
+  return { ticket, replayed: false };
+} catch (err) {
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    return replay(await this.prisma.idempotencyKey.findUniqueOrThrow({ where: { key } }), requestHash);
+  }
+  throw err;
+}`,
+      },
+    ],
+    code: ['docs/cases/13-idempotency-key.md', 'part2-api/src/tickets/tickets.service.ts', 'part2-api/prisma/schema.prisma', 'part2-api/test/idempotency.spec.ts'],
+    questions: [
+      { q: { en: 'Why not prevent duplicates with a unique index on the title?', id: 'Kenapa tidak mencegah duplikat dengan unique index pada title?' },
+        a: { en: 'Two different tickets may share a title. The key identifies the client\'s intended action, not the data, so only true retries are merged.',
+          id: 'Dua ticket berbeda bisa saja punya title sama. Key mengidentifikasi aksi yang dimaksud klien, bukan datanya, jadi hanya retry sungguhan yang digabung.' } },
+      { q: { en: 'Why check the existing key AND catch P2002?', id: 'Kenapa mengecek key yang ada DAN menangkap P2002?' },
+        a: { en: 'The check handles ordinary retries cheaply. Two requests arriving together both pass the check, so the primary key constraint is the real guard; catching P2002 turns the loser into a replay instead of a 500.',
+          id: 'Cek menangani retry biasa dengan murah. Dua request yang datang bersamaan sama-sama lolos cek, jadi constraint primary key adalah penjaga sebenarnya; menangkap P2002 mengubah yang kalah menjadi replay, bukan 500.' } },
+    ],
+  },
+  {
+    id: 'mgs-case-cursor-pagination',
+    title: { en: 'Case 14: Paging repeats rows while data changes', id: 'Kasus 14: Paging mengulang baris saat data berubah' },
+    what: {
+      en: 'A client pages through the newest tickets two at a time. Someone creates a ticket between page 1 and page 2, and page 2 starts with a ticket already shown. Offset paging counts positions, and a new row shifts every position by one.',
+      id: 'Klien membuka ticket terbaru dua per halaman. Seseorang membuat ticket di antara halaman 1 dan 2, dan halaman 2 diawali ticket yang sudah tampil. Paging offset menghitung posisi, dan baris baru menggeser setiap posisi satu langkah.',
+    },
+    why: {
+      en: 'A cursor continues from the last row seen: "ids older than X" is the same set whatever was created meanwhile, and the primary key index serves it without reading skipped rows.',
+      id: 'Cursor melanjutkan dari baris terakhir yang dilihat: "id yang lebih lama dari X" adalah himpunan yang sama apa pun yang dibuat sementara itu, dan index primary key melayaninya tanpa membaca baris yang dilewati.',
+    },
+    tellIt: {
+      en: 'GET /tickets keeps page mode and adds ?after=<id>: id < after, ordered by id desc, take limit + 1 so the extra row tells if there is more. Both modes return meta.nextCursor, and page plus after together is a 400. One test shows offset page 2 repeating t4 after an insert; another walks nextCursor and sees t5..t1 exactly once.',
+      id: 'GET /tickets mempertahankan mode page dan menambah ?after=<id>: id < after, diurutkan id desc, ambil limit + 1 agar baris tambahan memberi tahu masih ada atau tidak. Kedua mode mengembalikan meta.nextCursor, dan page bersama after dibalas 400. Satu test memperlihatkan halaman 2 offset mengulang t4 setelah insert; test lain menelusuri nextCursor dan melihat t5..t1 tepat sekali.',
+    },
+    snippets: [
+      {
+        title: { en: 'Cursor branch', id: 'Cabang cursor' },
+        language: 'ts',
+        code: `const rows = await this.prisma.ticket.findMany({
+  where: { ...where, id: { lt: after } },
+  orderBy: { id: 'desc' },
+  take: limit + 1, // one extra row says whether another page exists
+});
+const data = rows.slice(0, limit);
+const nextCursor = rows.length > limit ? data[data.length - 1]!.id : null;`,
+      },
+    ],
+    code: ['docs/cases/14-cursor-pagination.md', 'part2-api/src/tickets/tickets.service.ts', 'part2-api/src/tickets/dto/list-tickets.query.ts', 'part2-api/test/pagination.spec.ts'],
+    questions: [
+      { q: { en: 'Why does the cursor query ask for limit + 1 rows?', id: 'Kenapa query cursor meminta limit + 1 baris?' },
+        a: { en: 'If the extra row comes back there is another page, so nextCursor is set; if not, this is the last page. No second count query is needed.',
+          id: 'Jika baris tambahan ikut kembali berarti ada halaman berikutnya, jadi nextCursor diisi; jika tidak, ini halaman terakhir. Tidak perlu query count kedua.' } },
+      { q: { en: 'When is offset paging still the right choice?', id: 'Kapan paging offset tetap pilihan yang tepat?' },
+        a: { en: 'Admin tables that need totals and "jump to page 7" on data that changes slowly. Feeds and infinite scroll on busy data want a cursor.',
+          id: 'Tabel admin yang butuh total dan "lompat ke halaman 7" pada data yang jarang berubah. Feed dan infinite scroll pada data yang ramai lebih cocok dengan cursor.' } },
+    ],
+  },
 ];
