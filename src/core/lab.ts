@@ -1,5 +1,6 @@
 import type { IconName } from '../components/AppIcon.vue';
 import type { Bi } from './wiki.ts';
+import type { LabWorkflow } from './workflow.ts';
 
 /** A box on a screenshot, in percent of the full page image. */
 export interface LabBox {
@@ -94,6 +95,8 @@ export interface LabProject {
   captures: Record<string, LabCapture>;
   parts: LabPart[];
   screens: LabScreen[];
+  /** Optional build-order graph shown above the screens. */
+  workflow?: LabWorkflow;
 }
 
 /** Progress key for a discovered part; kept apart from wiki and focus keys. */
