@@ -5,6 +5,7 @@ import AppIcon from '../components/AppIcon.vue';
 import CodeBlock from '../components/CodeBlock.vue';
 import FormattedText from '../components/FormattedText.vue';
 import LabPresentation from '../components/LabPresentation.vue';
+import WorkflowDiagram from '../components/WorkflowDiagram.vue';
 import { useStore } from '../composables/useStore.ts';
 import { labProjects } from '../content/lab/index.ts';
 import { cropStyle, isInside, labKey, type LabBox, type LabSpot } from '../core/lab.ts';
@@ -208,6 +209,16 @@ const activeBox = computed(() => {
         <span>{{ p.tab[lang] }}</span>
       </button>
     </nav>
+
+    <!-- build-order graph -->
+    <WorkflowDiagram
+      v-if="project.workflow"
+      :key="project.id"
+      :workflow="project.workflow"
+      :project-id="project.id"
+      :repo="project.repo"
+      :screens="project.screens"
+    />
 
     <!-- levels -->
     <nav :aria-label="t('lab.screens')" class="flex gap-2 overflow-x-auto pb-1">
