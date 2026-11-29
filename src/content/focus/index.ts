@@ -206,8 +206,8 @@ export const focusProjects: FocusProject[] = [
   {
     id: 'mgs-live-coding',
     title: { en: 'MGS Live Coding', id: 'MGS Live Coding' },
-    intro: { en: 'Simulation for the PT Mega Giga Solusindo Backend Developer technical test: a 90-minute plan, algorithm patterns, a clean REST API and a code review checklist. The practice repo rebuilds all three parts with tests.',
-      id: 'Simulasi technical test Backend Developer PT Mega Giga Solusindo: rencana 90 menit, pola algoritma, REST API yang bersih, dan checklist code review. Repo latihan membangun ulang ketiga bagian beserta test-nya.' },
+    intro: { en: 'Practice for the PT Mega Giga Solusindo Backend Developer technical test (90 minutes: algorithm, REST API, code review). The base project is one small helpdesk ticket API, NestJS + Prisma + SQLite, built test-first in core-learn-technical, with an algorithm module and a deliberately vulnerable review file around it. Start with "Start here".',
+      id: 'Latihan technical test Backend Developer PT Mega Giga Solusindo (90 menit: algoritma, REST API, code review). Proyek dasarnya satu API ticket helpdesk kecil, NestJS + Prisma + SQLite, dibangun test-first di core-learn-technical, dengan modul algoritma dan file review yang sengaja rentan di sekitarnya. Mulai dari "Mulai di sini".' },
     repo: 'https://github.com/maeshataruna99-lgtm/core-learn-technical',
     topics: [...mgsTopics, ...mgsCaseTopics],
   },

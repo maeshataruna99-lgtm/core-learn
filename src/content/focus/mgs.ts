@@ -5,6 +5,56 @@ import type { FocusTopic } from '../../core/focus.ts';
 
 export const mgsTopics: FocusTopic[] = [
   {
+    id: 'mgs-overview',
+    title: { en: 'Start here: what core-learn-technical is', id: 'Mulai di sini: apa itu core-learn-technical' },
+    what: {
+      en: 'A practice repo for the MGS test, not a product. Its base project is one small backend: a helpdesk ticket API. People open tickets ("Fix login timeout"), a ticket has a priority, can be assigned to someone, and its status moves OPEN -> IN_PROGRESS -> DONE. It is built in NestJS + Prisma + SQLite, test first, and the repo is laid out like the three parts of the test.',
+      id: 'Repo latihan untuk tes MGS, bukan produk. Proyek dasarnya satu backend kecil: API ticket helpdesk. Orang membuat ticket masalah ("Fix login timeout"), ticket punya prioritas, bisa ditugaskan ke seseorang, dan statusnya bergerak OPEN -> IN_PROGRESS -> DONE. Dibangun dengan NestJS + Prisma + SQLite, test lebih dulu, dan repo-nya disusun mengikuti tiga bagian tes.',
+    },
+    why: {
+      en: 'The "build a simple REST API in 40 minutes" part of the test is exactly this kind of API. Building one small API seriously, with every rule tested, teaches more than many half-finished ones. Everything else here (cases, screenshots, the workflow graph, the tour) is a way to study that one project.',
+      id: 'Bagian "bangun REST API sederhana dalam 40 menit" di tes persis API seperti ini. Membangun satu API kecil dengan serius, setiap aturannya dites, mengajarkan lebih banyak daripada banyak API setengah jadi. Semua yang lain di sini (kasus, screenshot, diagram workflow, tour) adalah cara mempelajari satu proyek itu.',
+    },
+    tellIt: {
+      en: 'core-learn-technical is the source: real code, tests and one written case per problem. core-learn explains it: these Focus topics, the Lab screenshots, the workflow graph and the tour. Read the topics in order: the 90-minute plan, then Part 1, the API, Prisma and the review, then the cases. For the build order from an empty folder, open Experimental Learn > MGS walkthrough.',
+      id: 'core-learn-technical adalah sumbernya: kode asli, test, dan satu kasus tertulis per masalah. core-learn yang menjelaskannya: topik Focus ini, screenshot Lab, diagram workflow, dan tour. Baca topik berurutan: rencana 90 menit, lalu Part 1, API, Prisma, dan review, lalu kasus. Untuk urutan build dari folder kosong, buka Experimental Learn > MGS walkthrough.',
+    },
+    flow: [
+      { en: 'part2-api/ (the base project): User and Ticket in Prisma; GET /health, POST, GET (filter + pagination), PATCH /:id/status (state machine), DELETE under /api/v1.', id: 'part2-api/ (proyek dasar): User dan Ticket di Prisma; GET /health, POST, GET (filter + pagination), PATCH /:id/status (state machine), DELETE di bawah /api/v1.' },
+      { en: 'Rules it keeps: input validation, one error shape, no stack traces to clients, the right status codes (400/404/409/422/429), safe concurrent updates, rate limit, request id, idempotent POST, cursor paging.', id: 'Aturan yang dijaga: validasi input, satu bentuk error, tanpa stack trace ke klien, status code yang tepat (400/404/409/422/429), update bersamaan yang aman, rate limit, request id, POST idempoten, paging cursor.' },
+      { en: 'part1-algorithm/: three small functions without a framework (payment totals per user, sliding-window rate limiter, balanced brackets) for the 20-minute block. The rate limiter is later reused in the API.', id: 'part1-algorithm/: tiga fungsi kecil tanpa framework (total pembayaran per user, rate limiter sliding window, kurung seimbang) untuk blok 20 menit. Rate limiter-nya kemudian dipakai ulang di API.' },
+      { en: 'part3-review/: one ticket-service.ts that is insecure on purpose (SQL injection, hardcoded secret, IDOR, N+1, no transaction...), its fixed twin, and tests that run every exploit against both, for the 25-minute block.', id: 'part3-review/: satu ticket-service.ts yang sengaja tidak aman (SQL injection, secret di kode, IDOR, N+1, tanpa transaksi...), kembaran yang sudah diperbaiki, dan test yang menjalankan setiap eksploit ke keduanya, untuk blok 25 menit.' },
+      { en: 'docs/: the walkthrough (build order), cases 01-14 (problem, cause, fix, proof), review findings, ADRs and the rehearsal log.', id: 'docs/: walkthrough (urutan build), kasus 01-14 (masalah, penyebab, solusi, bukti), temuan review, ADR, dan rehearsal log.' },
+    ],
+    snippets: [
+      {
+        title: { en: 'The repo at a glance', id: 'Sekilas isi repo' },
+        language: 'text',
+        code: `core-learn-technical/
+  part1-algorithm/   3 algorithm patterns + node:test        (Part 1, 20 min)
+  part2-api/         the ticket API: NestJS + Prisma + SQLite (Part 2, 40 min)
+    src/tickets/       controller (HTTP only), service (rules), dto/ (validation)
+    src/common/        error filters, request id, rate limit
+    prisma/            schema, migrations, seed
+    test/              e2e tests on a separate test.db
+  part3-review/      vulnerable/ vs fixed/ + proofs           (Part 3, 25 min)
+  docs/              walkthrough, cases/, review findings, ADRs
+
+core-learn-technical  ->  source: real code, tests, one case per problem
+core-learn            ->  explains it: Focus topics, Lab screenshots, workflow graph, tour`,
+      },
+    ],
+    code: ['README.md', 'docs/walkthrough.md', 'docs/cases/README.md', 'part2-api/prisma/schema.prisma'],
+    questions: [
+      { q: { en: 'In one sentence, what did you build?', id: 'Dalam satu kalimat, apa yang kamu bangun?' },
+        a: { en: 'A small helpdesk ticket API in NestJS, Prisma and SQLite, built test-first, with validation, a status state machine that is safe under concurrent requests, uniform errors, and production touches such as rate limiting and idempotent POST, plus an algorithm module and a code-review exercise around it.',
+          id: 'API ticket helpdesk kecil dengan NestJS, Prisma, dan SQLite, dibangun test-first, dengan validasi, state machine status yang aman saat request bersamaan, error yang seragam, dan sentuhan produksi seperti rate limit dan POST idempoten, plus modul algoritma dan latihan code review di sekitarnya.' } },
+      { q: { en: 'Why one small API instead of a bigger app?', id: 'Kenapa satu API kecil, bukan aplikasi yang lebih besar?' },
+        a: { en: 'The test asks for a small API in 40 minutes. Depth beats breadth: every rule (validation, status codes, concurrency, error shape) is proven by a test, which is what the examiner looks for.',
+          id: 'Tesnya meminta API kecil dalam 40 menit. Kedalaman lebih penting dari keluasan: setiap aturan (validasi, status code, konkurensi, bentuk error) dibuktikan dengan test, dan itulah yang dicari penguji.' } },
+    ],
+  },
+  {
     id: 'mgs-plan',
     title: { en: 'The 90-minute game plan', id: 'Rencana 90 menit' },
     what: { en: 'The test is live coding with no discussion: algorithm logic, a small REST API in a framework of your choice, then a code review for security holes and quality. The examiner judges problem solving, backend fundamentals and clean, safe code.',

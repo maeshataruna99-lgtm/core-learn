@@ -632,8 +632,8 @@ export const mgsLab: LabProject = {
   icon: 'terminal',
   title: { en: 'MGS backend: build walkthrough', id: 'Backend MGS: walkthrough pembuatan' },
   intro: {
-    en: 'How core-learn-technical was built, step by step, from an empty folder to all tests green. Every screenshot is real output from the repo: terminal runs, HTTP calls and source files. Tap a numbered spot to see what that part does and why. The written version is docs/walkthrough.md.',
-    id: 'Bagaimana core-learn-technical dibangun, langkah demi langkah, dari folder kosong sampai semua test hijau. Setiap screenshot adalah output asli dari repo: run terminal, panggilan HTTP, dan file source. Ketuk titik bernomor untuk melihat fungsi bagian itu dan alasannya. Versi tertulisnya ada di docs/walkthrough.md.',
+    en: 'How core-learn-technical was built, step by step, from an empty folder to all tests green. Every screenshot is real output from the repo: terminal runs, HTTP calls and source files. Tap a numbered spot to see what that part does and why. The written version is docs/walkthrough.md. New to the project? Read Focus > MGS Live Coding > Start here first.',
+    id: 'Bagaimana core-learn-technical dibangun, langkah demi langkah, dari folder kosong sampai semua test hijau. Setiap screenshot adalah output asli dari repo: run terminal, panggilan HTTP, dan file source. Ketuk titik bernomor untuk melihat fungsi bagian itu dan alasannya. Versi tertulisnya ada di docs/walkthrough.md. Baru mengenal proyeknya? Baca dulu Focus > MGS Live Coding > Mulai di sini.',
   },
   repo: 'https://github.com/maeshataruna99-lgtm/core-learn-technical',
   imageDir: '/lab/mgs',
