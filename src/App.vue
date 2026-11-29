@@ -280,7 +280,8 @@ watchEffect(() => {
     </header>
 
     <!-- Main Content Stage -->
-    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-5 pb-28 sm:px-6 md:py-8 md:pb-10">
+    <!-- min-w-0: as a flex item, main would otherwise grow to fit any wide scrollable child -->
+    <main class="mx-auto w-full min-w-0 max-w-5xl flex-1 px-4 py-5 pb-28 sm:px-6 md:py-8 md:pb-10">
       <div
         v-if="needRefresh || offlineReady"
         class="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm dark:border-indigo-800 dark:bg-indigo-950/60"
