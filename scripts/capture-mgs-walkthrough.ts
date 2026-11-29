@@ -63,40 +63,53 @@ interface Exchange {
   method: string;
   path: string;
   body?: unknown;
+  /** Request headers worth showing (besides content-type). */
+  sent?: Record<string, string>;
   status: number;
+  /** Response headers worth showing. */
+  received?: Record<string, string>;
   response: unknown;
 }
 
-async function recordHttp(dbUrl: string): Promise<Exchange[]> {
-  const port = 3457;
+// Response headers a card shows when present; everything else is noise for the lesson.
+const SHOWN_HEADERS = ['x-request-id', 'retry-after', 'idempotent-replayed'];
+
+/** Starts the built API on its own port; `extraEnv` lets one instance run with a tiny rate limit. */
+async function startApi(dbUrl: string, port: number, extraEnv: Record<string, string> = {}) {
   const base = `http://127.0.0.1:${port}`;
   const server: ChildProcess = spawn(process.execPath, ['part2-api/dist/main.js'], {
     cwd: TECH,
-    env: { ...process.env, DATABASE_URL: dbUrl, PORT: String(port) },
+    env: { ...process.env, DATABASE_URL: dbUrl, PORT: String(port), ...extraEnv },
     stdio: 'ignore',
   });
-  try {
-    for (let i = 0; ; i++) {
-      try {
-        if ((await fetch(`${base}/health`)).ok) break;
-      } catch {
-        // not listening yet
-      }
-      if (i > 60) throw new Error('API did not start');
-      await new Promise((r) => setTimeout(r, 500));
+  for (let i = 0; ; i++) {
+    try {
+      if ((await fetch(`${base}/health`)).ok) break;
+    } catch {
+      // not listening yet
     }
-    const out: Exchange[] = [];
-    const call = async (box: string, method: string, path: string, body?: unknown) => {
-      const res = await fetch(base + path, {
-        method,
-        headers: body ? { 'content-type': 'application/json' } : undefined,
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      const text = await res.text();
-      const ex: Exchange = { box, method, path, body, status: res.status, response: text ? JSON.parse(text) : null };
-      out.push(ex);
-      return ex;
-    };
+    if (i > 60) throw new Error('API did not start');
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  const out: Exchange[] = [];
+  const call = async (box: string, method: string, path: string, body?: unknown, sent?: Record<string, string>) => {
+    const res = await fetch(base + path, {
+      method,
+      headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...sent },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    const received = Object.fromEntries(SHOWN_HEADERS.flatMap((h) => (res.headers.get(h) ? [[h, res.headers.get(h)!]] : [])));
+    const ex: Exchange = { box, method, path, body, sent, status: res.status, received, response: text ? JSON.parse(text) : null };
+    out.push(ex);
+    return ex;
+  };
+  return { call, out, stop: () => server.kill() };
+}
+
+async function recordHttp(dbUrl: string): Promise<Exchange[]> {
+  const { call, out, stop } = await startApi(dbUrl, 3457);
+  try {
     await call('health200', 'GET', '/health');
     const created = await call('create201', 'POST', '/api/v1/tickets', { title: 'Fix login timeout', priority: 'HIGH' });
     const id = (created.response as { id: number }).id;
@@ -109,8 +122,36 @@ async function recordHttp(dbUrl: string): Promise<Exchange[]> {
     await call('delete404', 'DELETE', `/api/v1/tickets/${id}`);
     return out;
   } finally {
-    server.kill();
+    stop();
   }
+}
+
+/** Step 11: request id, idempotency key, cursor paging, then a second instance with a limit of 2. */
+async function recordProduction(dbUrl: string): Promise<Exchange[]> {
+  const api = await startApi(dbUrl, 3458);
+  try {
+    await api.call('reqIdEcho', 'GET', '/health', undefined, { 'X-Request-Id': 'gateway-7f3a' });
+    await api.call('reqIdError', 'GET', '/api/v1/nope');
+    const body = { title: 'Refund order 1042', priority: 'HIGH' };
+    await api.call('idemFirst', 'POST', '/api/v1/tickets', body, { 'Idempotency-Key': 'refund-1042' });
+    await api.call('idemReplay', 'POST', '/api/v1/tickets', body, { 'Idempotency-Key': 'refund-1042' });
+    await api.call('idemMismatch', 'POST', '/api/v1/tickets', { ...body, priority: 'LOW' }, { 'Idempotency-Key': 'refund-1042' });
+    const page1 = await api.call('cursorFirst', 'GET', '/api/v1/tickets?limit=2');
+    const next = (page1.response as { meta: { nextCursor: number } }).meta.nextCursor;
+    await api.call('cursorNext', 'GET', `/api/v1/tickets?limit=2&after=${next}`);
+  } finally {
+    api.stop();
+  }
+  const limited = await startApi(dbUrl, 3459, { RATE_LIMIT_MAX: '2', RATE_LIMIT_WINDOW_SEC: '60' });
+  try {
+    await limited.call('ignored', 'GET', '/api/v1/tickets?limit=1');
+    await limited.call('ignored', 'GET', '/api/v1/tickets?limit=1');
+    await limited.call('rateLimited', 'GET', '/api/v1/tickets?limit=1');
+  } finally {
+    limited.stop();
+  }
+  // The two allowed calls only fill the window; the card shows the third, rejected one.
+  return [...api.out, ...limited.out.filter((x) => x.box !== 'ignored')];
 }
 
 // ---------- panes ----------
@@ -197,10 +238,12 @@ async function paneHtml(p: Pane, idx: number): Promise<string> {
   }
   const cards = p.items
     .map((x) => {
-      const req = x.body === undefined ? '' : `<pre class="req">${esc(JSON.stringify(x.body, null, 2))}</pre>`;
+      const headerLines = (h: Record<string, string> | undefined, cls: string) =>
+        h && Object.keys(h).length ? `<div class="hdr ${cls}">${Object.entries(h).map(([k, v]) => `<div>${esc(k)}: <b>${esc(v)}</b></div>`).join('')}</div>` : '';
+      const req = headerLines(x.sent, 'sent') + (x.body === undefined ? '' : `<pre class="req">${esc(JSON.stringify(x.body, null, 2))}</pre>`);
       const res = x.response === null ? '<pre class="res empty">(no body)</pre>' : `<pre class="res">${esc(JSON.stringify(trimList(x.response), null, 2))}</pre>`;
       const tone = x.status < 300 ? 'ok' : x.status < 500 ? 'warn' : 'bad';
-      return `<article class="card" data-box="${x.box}"><div class="line1"><span class="m m-${x.method}">${x.method}</span><code>${esc(x.path)}</code><span class="st ${tone}">${x.status}</span></div>${req}${res}</article>`;
+      return `<article class="card" data-box="${x.box}"><div class="line1"><span class="m m-${x.method}">${x.method}</span><code>${esc(x.path)}</code><span class="st ${tone}">${x.status}</span></div>${req}${headerLines(x.received, 'recv')}${res}</article>`;
     })
     .join('');
   return `<section class="http" data-pane="${idx}">${cards}</section>`;
@@ -232,6 +275,7 @@ const CSS = `
 .st{font-weight:700;padding:2px 8px;border-radius:6px}.st.ok{background:#23863633;color:#56d364}.st.warn{background:#9e6a0333;color:#e3b341}.st.bad{background:#da363333;color:#ff7b72}
 .card pre{margin:6px 0 0;padding:8px;border-radius:6px;white-space:pre-wrap;word-break:break-word;font-size:12.5px}
 .req{background:#161b22;color:#a5d6ff}.res{background:#161b22;color:#c9d1d9}.res.empty{color:#6e7681}
+.hdr{margin:6px 0 0;padding:6px 8px;border-radius:6px;font-size:12.5px;background:#161b22}.hdr.sent{color:#a5d6ff}.hdr.recv{color:#e3b341}.hdr b{color:#f0f6fc;font-weight:600}
 `;
 
 async function pageHtml(columns: Pane[][]): Promise<string> {
@@ -380,6 +424,7 @@ async function main(): Promise<void> {
   const setup2 = run('npm run db:setup', dbEnv, 'npm run db:setup   # run it again');
   const count2 = run(countCmd, dbEnv);
   const http = await recordHttp(dbUrl);
+  const prodHttp = await recordProduction(dbUrl);
   const review = run('npx jest --selectProjects review --verbose');
   const lint = run('npm run lint');
   const typecheck = run('npm run typecheck');
@@ -450,6 +495,20 @@ async function main(): Promise<void> {
       ],
     ],
     'review-tests': [[termPane('Terminal: Part 3 proofs (Jest, real SQLite)', [review], (l) => [box('provedPairs', l, '1. SQL injection', 'fixed: the payload'), box('rollbackProof', l, '6 + 7.', 'Bob cannot close'), box('reviewSummary', l, 'Tests:')])]],
+    'prod-http': [[{ kind: 'http', items: prodHttp }]],
+    'prod-code': [
+      [
+        codePane('part2-api/src/common/request-id.ts', 'ts', excerpt('part2-api/src/common/request-id.ts', 'export function requestIdMiddleware', 'next();'), (l) => [box('reqIdMiddleware', l, 'const incoming', 'res.setHeader')]),
+        codePane('part2-api/src/common/rate-limit/rate-limit.guard.ts', 'ts', excerpt('part2-api/src/common/rate-limit/rate-limit.guard.ts', 'canActivate', 'throw new HttpException'), (l) => [box('guardThrow', l, 'const { allowed', 'throw new HttpException')]),
+      ],
+      [
+        codePane('part2-api/src/tickets/tickets.service.ts', 'ts', excerpt('part2-api/src/tickets/tickets.service.ts', 'const requestHash = hashBody', 'throw err;'), (l) => [
+          box('idemTx', l, 'const ticket = await this.prisma.$transaction', 'return { ticket, replayed: false };'),
+          box('idemRace', l, "err.code === 'P2002'", 'return replay(winner'),
+        ]),
+        codePane('part2-api/src/tickets/tickets.service.ts', 'ts', excerpt('part2-api/src/tickets/tickets.service.ts', 'if (after !== undefined) {', 'return { data, meta: { limit, nextCursor } };'), (l) => [box('cursorQuery', l, 'where: { ...where, id: { lt: after } }', 'const nextCursor')]),
+      ],
+    ],
     'all-green': [[termPane('Terminal: final check', [lint, typecheck, allSummary], (l) => [box('lintClean', l, '$ npm run lint', 'tsc --noEmit -p part3-review'), box('allSuites', l, 'ℹ tests 16', 'Tests:')])]],
   };
 
