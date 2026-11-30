@@ -49,16 +49,32 @@ const steps: Step[] = [
       'Setiap library punya satu tugas: TypeScript menangkap kesalahan sebelum dijalankan, NestJS memberi controller, module, dan pipe, Prisma berbicara ke database dengan tipe, SQLite tidak butuh server, class-validator memeriksa input, Jest + supertest memanggil API asli di test. Node 24 juga bisa menjalankan file .ts langsung, yang dipakai Part 1.',
     ),
     todo: [
-      bi('Install Node.js 24 LTS from nodejs.org (or nvm / fnm).', 'Pasang Node.js 24 LTS dari nodejs.org (atau nvm / fnm).'),
-      bi('Install Git and set your name and email once.', 'Pasang Git dan atur nama serta email sekali.'),
-      bi('Optional: install the GitHub CLI and run `gh auth login`.', 'Opsional: pasang GitHub CLI lalu jalankan `gh auth login`.'),
-      bi('Check the versions with the commands below.', 'Cek versinya dengan perintah di bawah.'),
+      bi('Install Node.js 24 through fnm (a Node version manager), so you get exactly v24 and can switch versions later. The installer from nodejs.org also works if you pick a 24.x release.', 'Pasang Node.js 24 lewat fnm (pengelola versi Node), supaya mendapat persis v24 dan bisa ganti versi nanti. Installer dari nodejs.org juga bisa asal memilih rilis 24.x.'),
+      bi('Install Git, the GitHub CLI (optional) and an editor such as VS Code with the commands for your OS below. Open a new terminal afterwards so the PATH is updated.', 'Pasang Git, GitHub CLI (opsional), dan editor seperti VS Code dengan perintah sesuai OS di bawah. Buka terminal baru setelahnya agar PATH diperbarui.'),
+      bi('Set your Git name and email once, and log in to GitHub with `gh auth login`.', 'Atur nama dan email Git sekali, lalu login ke GitHub dengan `gh auth login`.'),
+      bi('Check the versions. Libraries (NestJS, Prisma, Jest...) are not installed globally: npm adds them to the project in the step that needs them.', 'Cek versinya. Library (NestJS, Prisma, Jest...) tidak dipasang global: npm menambahkannya ke proyek di langkah yang membutuhkannya.'),
     ],
     blocks: [
-      cmd('Check the tools', 'Cek tools', 'node -v        # v24.x\nnpm -v         # 11.x\ngit --version\ngh --version   # optional\n\ngit config --global user.name "Your Name"\ngit config --global user.email "you@example.com"'),
+      cmd(
+        'Windows (PowerShell, winget)',
+        'Windows (PowerShell, winget)',
+        'winget install Schniz.fnm\nwinget install Git.Git\nwinget install GitHub.cli                  # optional\nwinget install Microsoft.VisualStudioCode   # optional editor\n\n# open a NEW PowerShell, then make fnm load in every shell:\nif (!(Test-Path $PROFILE)) { New-Item -Path $PROFILE -ItemType File -Force }\nAdd-Content $PROFILE \'fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression\'\n# if PowerShell says "running scripts is disabled", allow your own profile once:\n# Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n. $PROFILE\n\nfnm install 24\nfnm default 24',
+        'powershell',
+      ),
+      cmd(
+        'macOS (Homebrew)',
+        'macOS (Homebrew)',
+        '# Homebrew itself, if missing: https://brew.sh\nbrew install fnm git gh\nbrew install --cask visual-studio-code     # optional editor\n\necho \'eval "$(fnm env --use-on-cd)"\' >> ~/.zshrc\nsource ~/.zshrc\nfnm install 24\nfnm default 24',
+      ),
+      cmd(
+        'Linux (Ubuntu / Debian)',
+        'Linux (Ubuntu / Debian)',
+        'sudo apt update\nsudo apt install -y git curl unzip gh     # gh: optional\ncurl -fsSL https://fnm.vercel.app/install | bash\nsource ~/.bashrc\nfnm install 24\nfnm default 24',
+      ),
+      cmd('Check the tools and set up Git (any OS)', 'Cek tools dan atur Git (semua OS)', 'node -v        # v24.x\nnpm -v         # 11.x\ngit --version\ngh --version   # optional\n\ngit config --global user.name "Your Name"\ngit config --global user.email "you@example.com"\ngh auth login  # optional: browser login, lets you create and clone repos'),
       { commit: 'HEAD', path: 'package.json', lang: 'json', note: bi('The finished dependency list, for reference: you add them step by step.', 'Daftar dependency akhir, sebagai rujukan: dipasang bertahap per langkah.') },
     ],
-    check: bi('`node -v` prints v24 and `git --version` works.', '`node -v` menampilkan v24 dan `git --version` berjalan.'),
+    check: bi('In a new terminal `node -v` prints v24.x, `npm -v` prints 11.x and `git --version` works.', 'Di terminal baru `node -v` menampilkan v24.x, `npm -v` menampilkan 11.x, dan `git --version` berjalan.'),
     question: {
       q: bi('Why SQLite instead of PostgreSQL for this project?', 'Kenapa SQLite, bukan PostgreSQL, untuk proyek ini?'),
       a: bi('It is a file, so there is no server to install or start: `npm ci` and one migrate command make it run anywhere, which matters in a 90-minute test. Prisma keeps the code portable to Postgres later.', 'SQLite berupa file, jadi tidak ada server yang perlu dipasang atau dijalankan: `npm ci` dan satu perintah migrate sudah cukup untuk jalan di mana saja, dan itu penting di tes 90 menit. Prisma menjaga kodenya tetap bisa dipindah ke Postgres nanti.'),

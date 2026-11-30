@@ -18,40 +18,64 @@ export const mgsBuildTopics: FocusTopic[] = [
       "id": "Setiap library punya satu tugas: TypeScript menangkap kesalahan sebelum dijalankan, NestJS memberi controller, module, dan pipe, Prisma berbicara ke database dengan tipe, SQLite tidak butuh server, class-validator memeriksa input, Jest + supertest memanggil API asli di test. Node 24 juga bisa menjalankan file .ts langsung, yang dipakai Part 1."
     },
     "tellIt": {
-      "en": "Done when: `node -v` prints v24 and `git --version` works.",
-      "id": "Selesai bila: `node -v` menampilkan v24 dan `git --version` berjalan."
+      "en": "Done when: In a new terminal `node -v` prints v24.x, `npm -v` prints 11.x and `git --version` works.",
+      "id": "Selesai bila: Di terminal baru `node -v` menampilkan v24.x, `npm -v` menampilkan 11.x, dan `git --version` berjalan."
     },
     "flow": [
       {
-        "en": "Install Node.js 24 LTS from nodejs.org (or nvm / fnm).",
-        "id": "Pasang Node.js 24 LTS dari nodejs.org (atau nvm / fnm)."
+        "en": "Install Node.js 24 through fnm (a Node version manager), so you get exactly v24 and can switch versions later. The installer from nodejs.org also works if you pick a 24.x release.",
+        "id": "Pasang Node.js 24 lewat fnm (pengelola versi Node), supaya mendapat persis v24 dan bisa ganti versi nanti. Installer dari nodejs.org juga bisa asal memilih rilis 24.x."
       },
       {
-        "en": "Install Git and set your name and email once.",
-        "id": "Pasang Git dan atur nama serta email sekali."
+        "en": "Install Git, the GitHub CLI (optional) and an editor such as VS Code with the commands for your OS below. Open a new terminal afterwards so the PATH is updated.",
+        "id": "Pasang Git, GitHub CLI (opsional), dan editor seperti VS Code dengan perintah sesuai OS di bawah. Buka terminal baru setelahnya agar PATH diperbarui."
       },
       {
-        "en": "Optional: install the GitHub CLI and run `gh auth login`.",
-        "id": "Opsional: pasang GitHub CLI lalu jalankan `gh auth login`."
+        "en": "Set your Git name and email once, and log in to GitHub with `gh auth login`.",
+        "id": "Atur nama dan email Git sekali, lalu login ke GitHub dengan `gh auth login`."
       },
       {
-        "en": "Check the versions with the commands below.",
-        "id": "Cek versinya dengan perintah di bawah."
+        "en": "Check the versions. Libraries (NestJS, Prisma, Jest...) are not installed globally: npm adds them to the project in the step that needs them.",
+        "id": "Cek versinya. Library (NestJS, Prisma, Jest...) tidak dipasang global: npm menambahkannya ke proyek di langkah yang membutuhkannya."
       }
     ],
     "snippets": [
       {
         "title": {
-          "en": "Check the tools",
-          "id": "Cek tools"
+          "en": "Windows (PowerShell, winget)",
+          "id": "Windows (PowerShell, winget)"
         },
-        "language": "bash",
-        "code": "node -v        # v24.x\nnpm -v         # 11.x\ngit --version\ngh --version   # optional\n\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\""
+        "language": "powershell",
+        "code": "winget install Schniz.fnm\nwinget install Git.Git\nwinget install GitHub.cli                  # optional\nwinget install Microsoft.VisualStudioCode   # optional editor\n\n# open a NEW PowerShell, then make fnm load in every shell:\nif (!(Test-Path $PROFILE)) { New-Item -Path $PROFILE -ItemType File -Force }\nAdd-Content $PROFILE 'fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression'\n# if PowerShell says \"running scripts is disabled\", allow your own profile once:\n# Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\n. $PROFILE\n\nfnm install 24\nfnm default 24"
       },
       {
         "title": {
-          "en": "package.json (commit 7dd470d): The finished dependency list, for reference: you add them step by step.",
-          "id": "package.json (commit 7dd470d): Daftar dependency akhir, sebagai rujukan: dipasang bertahap per langkah."
+          "en": "macOS (Homebrew)",
+          "id": "macOS (Homebrew)"
+        },
+        "language": "bash",
+        "code": "# Homebrew itself, if missing: https://brew.sh\nbrew install fnm git gh\nbrew install --cask visual-studio-code     # optional editor\n\necho 'eval \"$(fnm env --use-on-cd)\"' >> ~/.zshrc\nsource ~/.zshrc\nfnm install 24\nfnm default 24"
+      },
+      {
+        "title": {
+          "en": "Linux (Ubuntu / Debian)",
+          "id": "Linux (Ubuntu / Debian)"
+        },
+        "language": "bash",
+        "code": "sudo apt update\nsudo apt install -y git curl unzip gh     # gh: optional\ncurl -fsSL https://fnm.vercel.app/install | bash\nsource ~/.bashrc\nfnm install 24\nfnm default 24"
+      },
+      {
+        "title": {
+          "en": "Check the tools and set up Git (any OS)",
+          "id": "Cek tools dan atur Git (semua OS)"
+        },
+        "language": "bash",
+        "code": "node -v        # v24.x\nnpm -v         # 11.x\ngit --version\ngh --version   # optional\n\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\ngh auth login  # optional: browser login, lets you create and clone repos"
+      },
+      {
+        "title": {
+          "en": "package.json (commit bebf36c): The finished dependency list, for reference: you add them step by step.",
+          "id": "package.json (commit bebf36c): Daftar dependency akhir, sebagai rujukan: dipasang bertahap per langkah."
         },
         "language": "json",
         "code": "{\n  \"name\": \"core-learn-technical\",\n  \"private\": true,\n  \"version\": \"0.1.0\",\n  \"description\": \"Practice repo for the MGS Backend Developer live-coding test: algorithm, REST API, code review.\",\n  \"license\": \"UNLICENSED\",\n  \"engines\": {\n    \"node\": \">=24\"\n  },\n  \"scripts\": {\n    \"lint\": \"eslint .\",\n    \"format\": \"prettier --write .\",\n    \"format:check\": \"prettier --check .\",\n    \"typecheck\": \"tsc --noEmit -p part1-algorithm && tsc --noEmit -p part2-api && tsc --noEmit -p part3-review\",\n    \"build\": \"tsc -p part2-api/tsconfig.build.json\",\n    \"prestart\": \"npm run build\",\n    \"start\": \"node --env-file-if-exists=.env part2-api/dist/main.js\",\n    \"test\": \"npm run test:algo && npm run test:docs && npm run test:jest\",\n    \"test:algo\": \"node --test \\\"part1-algorithm/test/**/*.test.ts\\\"\",\n    \"test:jest\": \"jest --runInBand\",\n    \"postinstall\": \"prisma generate && prisma generate --schema part3-review/prisma/schema.prisma\",\n    \"db:migrate\": \"prisma migrate dev\",\n    \"db:setup\": \"prisma migrate deploy && prisma db seed\",\n    \"test:docs\": \"node --test scripts/check-cases.test.mjs\"\n  },\n  \"devDependencies\": {\n    \"@eslint/js\": \"^9.39.5\",\n    \"@nestjs/testing\": \"^11.2.12\",\n    \"@types/express\": \"^5.0.6\",\n    \"@types/jest\": \"^29.5.14\",\n    \"@types/node\": \"^24.19.4\",\n    \"@types/supertest\": \"^7.2.1\",\n    \"eslint\": \"^9.39.5\",\n    \"eslint-config-prettier\": \"^10.1.9\",\n    \"globals\": \"^17.14.0\",\n    \"jest\": \"^29.7.0\",\n    \"prettier\": \"^3.10.1\",\n    \"prisma\": \"^6.19.3\",\n    \"supertest\": \"^7.3.2\",\n    \"ts-jest\": \"^29.4.15\",\n    \"ts-node\": \"^10.9.2\",\n    \"typescript\": \"~5.7\",\n    \"typescript-eslint\": \"^8.74.0\"\n  },\n  \"dependencies\": {\n    \"@nestjs/common\": \"^11.2.12\",\n    \"@nestjs/core\": \"^11.2.12\",\n    \"@nestjs/platform-express\": \"^11.2.12\",\n    \"@prisma/client\": \"^6.19.3\",\n    \"class-transformer\": \"^0.5.1\",\n    \"class-validator\": \"^0.15.1\",\n    \"reflect-metadata\": \"^0.2.2\",\n    \"rxjs\": \"^7.8.2\"\n  },\n  \"allowScripts\": {\n    \"@prisma/client@6.19.3\": true,\n    \"@prisma/engines@6.19.3\": true,\n    \"prisma@6.19.3\": true\n  }\n}"
