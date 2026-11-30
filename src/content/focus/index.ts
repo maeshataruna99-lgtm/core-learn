@@ -2,6 +2,7 @@ import type { FocusProject, FocusTopic } from '../../core/focus.ts';
 import { docExtractTopics } from './docextract.ts';
 import { mgsTopics } from './mgs.ts';
 import { mgsCaseTopics } from './mgs-cases.ts';
+import { mgsBuildTopics } from './mgsBuild.generated.ts';
 import { rocketTopics } from './rocket.ts';
 import { simrsTopics } from './simrs.ts';
 import { splitBillTopics } from './splitbill.ts';
@@ -210,6 +211,14 @@ export const focusProjects: FocusProject[] = [
       id: 'Latihan technical test Backend Developer PT Mega Giga Solusindo (90 menit: algoritma, REST API, code review). Proyek dasarnya satu API ticket helpdesk kecil, NestJS + Prisma + SQLite, dibangun test-first di core-learn-technical, dengan modul algoritma dan file review yang sengaja rentan di sekitarnya. Mulai dari "Mulai di sini".' },
     repo: 'https://github.com/maeshataruna99-lgtm/core-learn-technical',
     topics: [...mgsTopics, ...mgsCaseTopics],
+  },
+  {
+    id: 'mgs-build',
+    title: { en: 'MGS: Build it yourself', id: 'MGS: Bangun sendiri' },
+    intro: { en: 'The step-by-step guide to build core-learn-technical from an empty folder: 1 the stack, 2 Git, 3 foundation and folder structure, then CI, Part 1, the API piece by piece, the review exercise, production extras and shipping. Every code block is the file exactly as committed at that step, so you can type along and compare.',
+      id: 'Panduan langkah demi langkah membangun core-learn-technical dari folder kosong: 1 stack, 2 Git, 3 fondasi dan struktur folder, lalu CI, Part 1, API bagian demi bagian, latihan review, tambahan produksi, dan pengiriman. Setiap blok kode adalah file persis seperti saat di-commit di langkah itu, jadi kamu bisa mengetik ulang dan membandingkan.' },
+    repo: 'https://github.com/maeshataruna99-lgtm/core-learn-technical',
+    topics: mgsBuildTopics,
   },
   {
     id: 'ai-ops',
