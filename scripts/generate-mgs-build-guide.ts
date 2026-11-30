@@ -1,6 +1,7 @@
 // Generates the step-by-step "build it yourself" guide for core-learn-technical from one spec:
 //   - <tech>/docs/build-guide.md                  (English, every file in full)
 //   - src/content/focus/mgsBuild.generated.ts     (bilingual Focus topics with the same code)
+//   - <tech>/docs/build-guide.json                (bilingual steps as plain data, for other apps)
 // Code is read with `git show <commit>:<path>`, so each step shows the file exactly as it was
 // committed at that step, not the final version.
 //
@@ -12,6 +13,7 @@ import { join, resolve } from 'node:path';
 const TECH = resolve(process.argv[2] ?? '../core-learn-technical');
 const OUT_TS = 'src/content/focus/mgsBuild.generated.ts';
 const OUT_MD = join(TECH, 'docs/build-guide.md');
+const OUT_JSON = join(TECH, 'docs/build-guide.json');
 
 type Bi = { en: string; id: string };
 const bi = (en: string, id: string): Bi => ({ en, id });
@@ -495,4 +497,21 @@ writeFileSync(
     `import type { FocusTopic } from '../../core/focus.ts';\n\n` +
     `export const mgsBuildTopics: FocusTopic[] = ${JSON.stringify(topics, null, 2)};\n`,
 );
-console.log(`wrote ${OUT_MD} and ${OUT_TS}: ${topics.length} steps, ${topics.reduce((n, t) => n + t.snippets.length, 0)} code blocks`);
+const guide = {
+  schema: 1,
+  id: 'mgs-build',
+  source: { repo: 'core-learn-technical', commit: short('HEAD') },
+  steps: resolved.map((s, i) => ({
+    id: topics[i].id,
+    title: s.title,
+    what: s.what,
+    why: s.why,
+    todo: s.todo,
+    doneWhen: s.check,
+    snippets: s.blocks.map((b, j) => ({ title: topics[i].snippets[j].title, lang: b.lang, ...(b.path ? { path: b.path } : {}), code: b.code })),
+    question: s.question,
+  })),
+};
+writeFileSync(OUT_JSON, JSON.stringify(guide, null, 2) + '\n');
+
+console.log(`wrote ${OUT_MD}, ${OUT_JSON} and ${OUT_TS}: ${topics.length} steps, ${topics.reduce((n, t) => n + t.snippets.length, 0)} code blocks`);
