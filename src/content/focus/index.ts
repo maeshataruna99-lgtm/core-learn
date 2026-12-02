@@ -264,8 +264,8 @@ export const focusProjects: FocusProject[] = [
   {
     id: 'simrs-chatbot',
     title: { en: 'SIMRS Chatbot & RAG', id: 'Chatbot SIMRS & RAG' },
-    intro: { en: 'SIMRS AI Assistant & RAG Chatbot (NestJS, Prisma, PostgreSQL pgvector + FTS, Vue/Nuxt SPA & PWA): why it was built, chunking & indexing, Hybrid RAG workflow, 6 guardrails, exact SQL domain lookup, and interview Q&As.',
-      id: 'Chatbot AI Assistant & RAG SIMRS (NestJS, Prisma, PostgreSQL pgvector + FTS, Vue/Nuxt SPA & PWA): alasan dibuat, chunking & indexing, workflow Hybrid RAG, 6 guardrail, lookup SQL eksak, dan tanya jawab wawancara.' },
+    intro: { en: 'Hospital assistant chatbot built to help patients (schedules, queues, BPJS info, bills) and hospital staff (quick SOP lookup). Covers how it works, RAG, guardrails, and interview Q&As.',
+      id: 'Chatbot asisten rumah sakit untuk membantu pasien (jadwal, antrean, syarat BPJS, tagihan) dan karyawan RS (cari SOP cepat). Membahas cara kerja, RAG, guardrail, dan tanya jawab wawancara.' },
     repo: 'https://github.com/maeshataruna99-lgtm/core-fore-simrs',
     topics: simrsChatbotTopics,
   },
