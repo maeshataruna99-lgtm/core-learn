@@ -233,6 +233,78 @@ ORDER BY "skor" DESC LIMIT \${topK};`,
     ],
   },
   {
+    id: 'simrs-chat-orchestration',
+    title: {
+      en: 'Custom Orchestration: AiAssistantService vs LangChain',
+      id: 'Orkestrasi Custom: AiAssistantService vs LangChain',
+    },
+    what: {
+      en: 'In this SIMRS Chatbot, **orchestration** (the "conductor" deciding which path a message takes) is written **custom in TypeScript/NestJS** inside `AiAssistantService.resolveAnswer()`—without external orchestration frameworks like LangChain, LangGraph, or LlamaIndex. It coordinates guardrails, live SQL lookups (`AiDomainService`), Hybrid/Vector/FTS RAG retrieval, fallback to FTS, `minScore` gating, LLM/extractive generation (`LlmService`), and conversation logging (`recordTurn`).',
+      id: 'Di Chatbot SIMRS ini, **orchestration** ("konduktor" yang menentukan jalur setiap pesan) ditulis **custom langsung dengan TypeScript/NestJS** di dalam `AiAssistantService.resolveAnswer()`—tanpa framework orkestrasi eksternal seperti LangChain, LangGraph, atau LlamaIndex. Orkestrator ini mengatur urutan guardrail, lookup SQL live (`AiDomainService`), retrieval Hybrid/Vector/FTS RAG, fallback FTS, gerbang `minScore`, generasi LLM/ekstraktif (`LlmService`), hingga penyimpanan riwayat (`recordTurn`).',
+    },
+    why: {
+      en: 'Writing a custom orchestrator in NestJS avoids heavy framework abstractions, keeps latency and timeouts (`30_000 ms`) predictable, integrates directly with Prisma/PostgreSQL tenant isolation, and guarantees deterministic control over hospital safety guardrails (`isEmergency`, `verifiedNoRm`, and non-LLM fallback).',
+      id: 'Menulis orkestrator custom di NestJS menghindari abstraksi framework yang berat, menjaga latensi dan timeout (`30_000 ms`) tetap terukur, menyatu langsung dengan isolasi tenant Prisma/PostgreSQL, dan memberi kendali penuh atas guardrail keselamatan rumah sakit (`isEmergency`, `verifiedNoRm`, dan fallback non-LLM).',
+    },
+    tellIt: {
+      en: 'State directly: we do not use LangChain here. `AiAssistantService.resolveAnswer()` is our custom NestJS orchestrator—it routes each message in strict priority order: Emergency Guard → CS Handoff → Exact SQL Domain → Hybrid/Vector/FTS RAG → Score Gate → LLM or Extractive Reply.',
+      id: 'Jawab tegas: di sini tidak memakai LangChain. `AiAssistantService.resolveAnswer()` adalah orkestrator custom di NestJS yang mengarahkan tiap pesan secara berurutan: Guard Darurat → Handoff CS → Domain SQL Eksak → Hybrid/Vector/FTS RAG → Gerbang Skor → Jawaban LLM atau Ekstraktif.',
+    },
+    flow: [
+      {
+        en: '1. Safety & Handoff first: `isEmergency()` (for `PASIEN`) and `isHandoffRequest()` short-circuit before touching DB search or LLM.',
+        id: '1. Keamanan & Handoff duluan: `isEmergency()` (untuk `PASIEN`) dan `isHandoffRequest()` langsung memutus alur sebelum menyentuh pencarian DB atau LLM.',
+      },
+      {
+        en: '2. Live Domain SQL (`aiDomain.tryHandle`): handles `noRegistrasi`, `noRM`, doctor schedules, prescriptions, and bills via exact Prisma queries.',
+        id: '2. Domain SQL Live (`aiDomain.tryHandle`): menangani `noRegistrasi`, `noRM`, jadwal dokter, resep, dan tagihan lewat query Prisma eksak.',
+      },
+      {
+        en: '3. RAG Mode Selection: picks `retrieveHybrid`, `retrieveVector`, or `retrieveFullText` (`fn_ai_rag_search`), with automatic FTS fallback if `EMBEDDING IS NULL`.',
+        id: '3. Pemilihan Mode RAG: memilih `retrieveHybrid`, `retrieveVector`, atau `retrieveFullText` (`fn_ai_rag_search`), dengan fallback otomatis ke FTS jika `EMBEDDING IS NULL`.',
+      },
+      {
+        en: '4. Gate & Generate: drops results below `minScore` (`NO_ANSWER`), otherwise calls `LlmService.chat()` (`RAG_SYSTEM_PROMPT`) or `buildExtractiveAnswer()`.',
+        id: '4. Gerbang & Generasi: menolak hasil di bawah `minScore` (`NO_ANSWER`), atau memanggil `LlmService.chat()` (`RAG_SYSTEM_PROMPT`) / `buildExtractiveAnswer()`.',
+      },
+    ],
+    snippets: [
+      {
+        title: { en: 'Custom orchestrator decision flow in resolveAnswer()', id: 'Alur keputusan orkestrator custom di resolveAnswer()' },
+        language: 'typescript',
+        code: `// apps/api/src/ai-assistant/ai-assistant.service.ts
+if (audiens === 'PASIEN' && isEmergency(pertanyaan)) return EMERGENCY_REPLY;
+if (isHandoffRequest(pertanyaan)) return HANDOFF_REPLY;
+
+const domainResult = await this.aiDomain.tryHandle({ companyId, audiens, pertanyaan, verifiedNoRm });
+if (domainResult) return { status: 'ANSWERED', jawaban: domainResult.jawaban, sumber: [] };
+
+const useVector = llmEnabled && this.llm.isConfigured('embed');
+const useHybrid = useVector && Boolean(this.config.get<boolean>('ai.ragHybrid'));
+let chunks = useHybrid ? await this.retrieveHybrid(...) : useVector ? await this.retrieveVector(...) : await this.retrieveFullText(...);
+if (useVector && !chunks.length) chunks = await this.retrieveFullText(...);
+if (!chunks.length || chunks[0].skor < minScore) return NO_ANSWER_REPLY;`,
+      },
+    ],
+    code: [
+      'apps/api/src/ai-assistant/ai-assistant.service.ts',
+      'apps/api/src/ai-assistant/ai-domain.service.ts',
+      'apps/api/src/ai-assistant/llm/llm.service.ts',
+    ],
+    questions: [
+      {
+        q: {
+          en: 'What orchestration tool does the SIMRS Chatbot use, and why not LangChain or FastAPI?',
+          id: 'Tools orchestration apa yang dipakai Chatbot SIMRS ini, dan mengapa bukan LangChain atau FastAPI?',
+        },
+        a: {
+          en: 'It uses a custom TypeScript orchestrator (`AiAssistantService.resolveAnswer`) inside NestJS, calling PostgreSQL via Prisma and LLM/embedding endpoints via plain `fetch` (`LlmService`). Because the hospital already runs NestJS + PostgreSQL, a custom orchestrator avoids extra services and gives deterministic control over medical guardrails. A Python/FastAPI service would only be added if we later need local rerankers (`bge-reranker`), heavy PDF OCR, or PyTorch ML models.',
+          id: 'Sistem memakai orkestrator TypeScript custom (`AiAssistantService.resolveAnswer`) di dalam NestJS, mengakses PostgreSQL lewat Prisma dan memanggil endpoint LLM/embedding lewat `fetch` biasa (`LlmService`). Karena SIMRS sudah berjalan di NestJS + PostgreSQL, orkestrator custom menghindari service tambahan dan memberi kendali deterministik atas guardrail medis. Service Python/FastAPI baru diperlukan nanti jika butuh reranker lokal (`bge-reranker`), OCR PDF berat, atau model ML PyTorch.',
+        },
+      },
+    ],
+  },
+  {
     id: 'simrs-chat-guardrails',
     title: {
       en: 'Guardrails & Exact SQL Domain Lookup (No pgvector for IDs)',
