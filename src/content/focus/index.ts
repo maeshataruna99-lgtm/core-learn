@@ -5,6 +5,7 @@ import { mgsCaseTopics } from './mgs-cases.ts';
 import { mgsBuildTopics } from './mgsBuild.generated.ts';
 import { rocketTopics } from './rocket.ts';
 import { simrsTopics } from './simrs.ts';
+import { simrsChatbotTopics } from './simrs-chatbot.ts';
 import { splitBillTopics } from './splitbill.ts';
 
 // Study material for the core-ai-automation project. Numbers and claims follow the repo's README,
@@ -259,5 +260,13 @@ export const focusProjects: FocusProject[] = [
       id: 'Proyek Sistem Informasi Rumah Sakit Rawat Jalan-ku (Yii2 PHP 8.3, Node.js Express 5, React 19, PostgreSQL 16), bagian demi bagian: batas single-writer, RBAC, penguncian konkurensi, retry outbox, performa SQL, dan tanya jawab wawancara.' },
     repo: 'https://github.com/maeshataruna99-lgtm/simrs-rawat-jalan',
     topics: simrsTopics,
+  },
+  {
+    id: 'simrs-chatbot',
+    title: { en: 'SIMRS Chatbot & RAG', id: 'Chatbot SIMRS & RAG' },
+    intro: { en: 'SIMRS AI Assistant & RAG Chatbot (NestJS, Prisma, PostgreSQL pgvector + FTS, Vue/Nuxt SPA & PWA): why it was built, chunking & indexing, Hybrid RAG workflow, 6 guardrails, exact SQL domain lookup, and interview Q&As.',
+      id: 'Chatbot AI Assistant & RAG SIMRS (NestJS, Prisma, PostgreSQL pgvector + FTS, Vue/Nuxt SPA & PWA): alasan dibuat, chunking & indexing, workflow Hybrid RAG, 6 guardrail, lookup SQL eksak, dan tanya jawab wawancara.' },
+    repo: 'https://github.com/maeshataruna99-lgtm/core-fore-simrs',
+    topics: simrsChatbotTopics,
   },
 ];
