@@ -1,5 +1,6 @@
 import type { CardTranslation } from '../../core/localize.ts';
 import { cs_basics } from './cs-basics.ts';
+import { fullstackInterview } from './fullstackInterview.ts';
 import { java_spring } from './java-spring.ts';
 import { messaging } from './messaging.ts';
 import { nestjs_prisma } from './nestjs-prisma.ts';
@@ -18,4 +19,5 @@ export const cardTranslationsId: Record<string, CardTranslation> = {
   ...sql_db,
   ...messaging,
   ...cs_basics,
+  ...fullstackInterview,
 };

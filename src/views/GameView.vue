@@ -4,9 +4,16 @@ import AppIcon from '../components/AppIcon.vue';
 import CodeBlock from '../components/CodeBlock.vue';
 import FormattedText from '../components/FormattedText.vue';
 import { useStore } from '../composables/useStore.ts';
-import { buildGameQuestions, gamePoolSize } from '../core/game.ts';
+import { fullstackInterviewCards } from '../content/game/fullstackInterview.ts';
+import {
+  buildGameQuestions,
+  FULLSTACK_CATEGORIES,
+  GAME_DIFFICULTIES,
+  gamePoolSize,
+  LEVEL_TO_DIFFICULTY,
+} from '../core/game.ts';
 import { localizeCard } from '../core/localize.ts';
-import type { GameQuestion } from '../core/game.ts';
+import type { FullstackCategory, GameDifficulty, GameFocus, GameQuestion } from '../core/game.ts';
 import { TRACKS } from '../core/types.ts';
 import type { Track } from '../core/types.ts';
 import { useT } from '../i18n/index.ts';
@@ -21,11 +28,28 @@ type Phase = 'setup' | 'playing' | 'done';
 const phase = ref<Phase>('setup');
 
 const form = reactive({
+  focus: 'all' as GameFocus,
+  difficulty: 'all' as GameDifficulty | 'all',
+  categories: [] as FullstackCategory[],
   tracks: [] as Track[],
   length: 10,
   timer: false,
 });
-const poolSize = computed(() => gamePoolSize(cards, form.tracks.length ? form.tracks : undefined));
+const activePool = computed(() =>
+  form.focus === 'fullstack-interview' ? fullstackInterviewCards : cards,
+);
+const activeTracks = computed(() =>
+  form.focus === 'fullstack-interview' || !form.tracks.length ? undefined : form.tracks,
+);
+const activeCategories = computed(() =>
+  form.focus === 'fullstack-interview' && form.categories.length ? form.categories : undefined,
+);
+const activeDifficulty = computed(() =>
+  form.difficulty === 'all' ? undefined : form.difficulty,
+);
+const poolSize = computed(() =>
+  gamePoolSize(activePool.value, activeTracks.value, activeDifficulty.value, activeCategories.value),
+);
 
 const questions = ref<GameQuestion[]>([]);
 const index = ref(0);
@@ -57,6 +81,12 @@ function toggleTrack(tr: Track) {
   else form.tracks.push(tr);
 }
 
+function toggleCategory(cat: FullstackCategory) {
+  const idx = form.categories.indexOf(cat);
+  if (idx >= 0) form.categories.splice(idx, 1);
+  else form.categories.push(cat);
+}
+
 function stopTimer() {
   if (timerId !== undefined) {
     window.clearInterval(timerId);
@@ -79,8 +109,10 @@ function startTimer() {
 
 function start() {
   const lang = store.settings.language;
-  const built = buildGameQuestions(cards, {
-    tracks: form.tracks.length ? form.tracks : undefined,
+  const built = buildGameQuestions(activePool.value, {
+    tracks: activeTracks.value,
+    difficulty: activeDifficulty.value,
+    categories: activeCategories.value,
     length: form.length,
     seed: Date.now(),
     localize: (c) => localizeCard(c, lang),
@@ -184,6 +216,112 @@ onBeforeUnmount(() => {
     >
       <div class="space-y-2">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t('game.focus') }}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="rounded-xl border px-3.5 py-1.5 text-sm font-medium transition-colors"
+            :class="
+              form.focus === 'all'
+                ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-500 dark:bg-indigo-500'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+            "
+            @click="form.focus = 'all'"
+          >
+            {{ t('game.focusAll') }}
+          </button>
+          <button
+            type="button"
+            class="rounded-xl border px-3.5 py-1.5 text-sm font-medium transition-colors"
+            :class="
+              form.focus === 'fullstack-interview'
+                ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-500 dark:bg-indigo-500'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+            "
+            @click="form.focus = 'fullstack-interview'"
+          >
+            {{ t('game.focusFullstack') }}
+          </button>
+        </div>
+        <p
+          v-if="form.focus === 'fullstack-interview'"
+          class="rounded-xl bg-indigo-50 px-3.5 py-2.5 text-xs text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200"
+        >
+          {{ t('game.focusFullstackDesc') }}
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t('game.difficulty') }}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="rounded-xl border px-3.5 py-1.5 text-sm font-medium transition-colors"
+            :class="
+              form.difficulty === 'all'
+                ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-500 dark:bg-indigo-500'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+            "
+            @click="form.difficulty = 'all'"
+          >
+            {{ t('game.diffAll') }}
+          </button>
+          <button
+            v-for="diff in GAME_DIFFICULTIES"
+            :key="diff"
+            type="button"
+            class="rounded-xl border px-3.5 py-1.5 text-sm font-medium transition-colors"
+            :class="
+              form.difficulty === diff
+                ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-500 dark:bg-indigo-500'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+            "
+            @click="form.difficulty = diff"
+          >
+            {{ t(`game.diff.${diff}`) }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="form.focus === 'fullstack-interview'" class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {{ t('game.cat') }}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors"
+            :class="
+              form.categories.length === 0
+                ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-500 dark:bg-indigo-500'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+            "
+            @click="form.categories = []"
+          >
+            {{ t('game.catAll') }}
+          </button>
+          <button
+            v-for="cat in FULLSTACK_CATEGORIES"
+            :key="cat"
+            type="button"
+            class="rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors"
+            :class="
+              form.categories.includes(cat)
+                ? 'border-indigo-600 bg-indigo-600 text-white dark:border-indigo-500 dark:bg-indigo-500'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+            "
+            @click="toggleCategory(cat)"
+          >
+            {{ t(`game.cat.${cat}`) }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="form.focus === 'all'" class="space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {{ t('practice.tracks') }}
         </p>
         <div class="flex flex-wrap gap-2">
@@ -272,7 +410,7 @@ onBeforeUnmount(() => {
         <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold uppercase tracking-wide">
           <span class="rounded-md bg-indigo-50 px-2 py-0.5 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{{ t(`track.${current.card.track}`) }}</span>
           <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ current.card.topic }}</span>
-          <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ t(`level.${current.card.level}`) }}</span>
+          <span class="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ t(`game.diff.${LEVEL_TO_DIFFICULTY[current.card.level]}`) }}</span>
         </div>
 
         <div v-if="current.card.type === 'output'" class="space-y-3">

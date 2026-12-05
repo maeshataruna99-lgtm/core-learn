@@ -1,5 +1,42 @@
 import { seededShuffle } from './selection.ts';
-import type { Card, Flashcard, Track } from './types.ts';
+import type { Card, Flashcard, Level, Track } from './types.ts';
+
+export type GameFocus = 'all' | 'fullstack-interview';
+export type GameDifficulty = 'easy' | 'medium' | 'hard';
+export type FullstackCategory =
+  | 'fundamental'
+  | 'frontend'
+  | 'backend'
+  | 'database'
+  | 'system-design'
+  | 'devops'
+  | 'behavioral';
+
+export const FULLSTACK_CATEGORIES: FullstackCategory[] = [
+  'fundamental',
+  'frontend',
+  'backend',
+  'database',
+  'system-design',
+  'devops',
+  'behavioral',
+];
+
+export const FULLSTACK_CAT_PREFIX = 'fullstack-cat:';
+
+export const GAME_DIFFICULTIES: GameDifficulty[] = ['easy', 'medium', 'hard'];
+
+export const DIFFICULTY_TO_LEVEL: Record<GameDifficulty, Level> = {
+  easy: 'beginner',
+  medium: 'intermediate',
+  hard: 'advanced',
+};
+
+export const LEVEL_TO_DIFFICULTY: Record<Level, GameDifficulty> = {
+  beginner: 'easy',
+  intermediate: 'medium',
+  advanced: 'hard',
+};
 
 export interface GameQuestion {
   card: Card;
@@ -10,6 +47,8 @@ export interface GameQuestion {
 
 export interface GameBuildOptions {
   tracks?: Track[];
+  difficulty?: GameDifficulty;
+  categories?: FullstackCategory[];
   length: number;
   seed: number;
   /**
@@ -45,7 +84,16 @@ function withShuffledOptions(card: Card, options: string[], answerIndex: number,
  */
 export function buildGameQuestions(cards: Card[], opts: GameBuildOptions): GameQuestion[] {
   const loc = opts.localize ?? ((c: Card) => c);
-  const pool = cards.filter((c) => !opts.tracks?.length || opts.tracks.includes(c.track));
+  const targetLevel = opts.difficulty ? DIFFICULTY_TO_LEVEL[opts.difficulty] : undefined;
+  const catTags = opts.categories?.length
+    ? opts.categories.map((c) => `${FULLSTACK_CAT_PREFIX}${c}`)
+    : undefined;
+  const pool = cards.filter(
+    (c) =>
+      (!opts.tracks?.length || opts.tracks.includes(c.track)) &&
+      (!targetLevel || c.level === targetLevel) &&
+      (!catTags || c.tags.some((t) => catTags.includes(t))),
+  );
 
   const flashcards = pool.filter(
     (c): c is Flashcard => c.type === 'flashcard' && c.back.length <= MAX_OPTION_LENGTH,
@@ -90,6 +138,17 @@ export function buildGameQuestions(cards: Card[], opts: GameBuildOptions): GameQ
 }
 
 /** How many ABCD questions the current filter can produce. */
-export function gamePoolSize(cards: Card[], tracks?: Track[]): number {
-  return buildGameQuestions(cards, { tracks, length: Number.POSITIVE_INFINITY, seed: 1 }).length;
+export function gamePoolSize(
+  cards: Card[],
+  tracks?: Track[],
+  difficulty?: GameDifficulty,
+  categories?: FullstackCategory[],
+): number {
+  return buildGameQuestions(cards, {
+    tracks,
+    difficulty,
+    categories,
+    length: Number.POSITIVE_INFINITY,
+    seed: 1,
+  }).length;
 }
