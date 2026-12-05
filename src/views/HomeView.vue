@@ -16,14 +16,15 @@ const summaries = computed(() => trackSummaries(cards, store.progress, nowIso.va
 
 const tiles: {
   to: { name: string; query?: Record<string, string> };
-  title: 'home.learn' | 'home.revise' | 'home.interview' | 'home.mgs';
-  text: 'home.learnText' | 'home.reviseText' | 'home.interviewText' | 'home.mgsText';
+  title: 'home.learn' | 'home.revise' | 'home.interview' | 'home.mgs' | 'home.game';
+  text: 'home.learnText' | 'home.reviseText' | 'home.interviewText' | 'home.mgsText' | 'home.gameText';
   icon: IconName;
 }[] = [
   { to: { name: 'focus', query: { project: 'mgs-live-coding' } }, title: 'home.mgs', text: 'home.mgsText', icon: 'terminal' },
   { to: { name: 'learn' }, title: 'home.learn', text: 'home.learnText', icon: 'book-open' },
   { to: { name: 'practice', query: { mode: 'revise' } }, title: 'home.revise', text: 'home.reviseText', icon: 'rotate-ccw' },
   { to: { name: 'practice', query: { mode: 'interview' } }, title: 'home.interview', text: 'home.interviewText', icon: 'clock' },
+  { to: { name: 'game' }, title: 'home.game', text: 'home.gameText', icon: 'play' },
 ];
 </script>
 

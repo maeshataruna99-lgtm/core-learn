@@ -1,0 +1,79 @@
+import { seededShuffle } from './selection.ts';
+import type { Card, Flashcard, Track } from './types.ts';
+
+export interface GameQuestion {
+  card: Card;
+  /** The four answer options (A-D), already shuffled. */
+  options: string[];
+  answerIndex: number;
+}
+
+export interface GameBuildOptions {
+  tracks?: Track[];
+  length: number;
+  seed: number;
+}
+
+/** Flashcards become choice questions only when the back is short enough to read as an option. */
+const MAX_OPTION_LENGTH = 240;
+
+function withShuffledOptions(card: Card, options: string[], answerIndex: number, seed: number): GameQuestion {
+  const order = seededShuffle(
+    options.map((_, i) => i),
+    seed,
+  );
+  return {
+    card,
+    options: order.map((i) => options[i]!),
+    answerIndex: order.indexOf(answerIndex),
+  };
+}
+
+/**
+ * Build an ABCD question set from the Learn/Study card pool:
+ * - authored `mcq` cards are used as-is,
+ * - `output` cards ask what the code prints, using their authored options,
+ * - `flashcard` cards turn into "which answer fits this prompt?" with distractors
+ *   drawn from other flashcard backs, preferring the same track.
+ * `bugspot` cards stay out: spotting buggy lines does not fit four text options.
+ */
+export function buildGameQuestions(cards: Card[], opts: GameBuildOptions): GameQuestion[] {
+  const pool = cards.filter((c) => !opts.tracks?.length || opts.tracks.includes(c.track));
+
+  const flashcards = pool.filter(
+    (c): c is Flashcard => c.type === 'flashcard' && c.back.length <= MAX_OPTION_LENGTH,
+  );
+  const backsByTrack = new Map<Track, string[]>();
+  for (const f of flashcards) {
+    const arr = backsByTrack.get(f.track) ?? [];
+    arr.push(f.back);
+    backsByTrack.set(f.track, arr);
+  }
+
+  const questions: GameQuestion[] = [];
+  let n = 0;
+  for (const card of pool) {
+    n++;
+    if (card.type === 'mcq' || card.type === 'output') {
+      questions.push(withShuffledOptions(card, [...card.options], card.answerIndex, opts.seed + n * 31));
+    } else if (card.type === 'flashcard' && card.back.length <= MAX_OPTION_LENGTH) {
+      const sameTrack = (backsByTrack.get(card.track) ?? []).filter((b) => b !== card.back);
+      const otherTracks = flashcards.filter((f) => f.track !== card.track).map((f) => f.back);
+      const distractors = [
+        ...new Set([
+          ...seededShuffle(sameTrack, opts.seed + n * 17),
+          ...seededShuffle(otherTracks, opts.seed + n * 13),
+        ]),
+      ].slice(0, 3);
+      if (distractors.length === 3) {
+        questions.push(withShuffledOptions(card, [card.back, ...distractors], 0, opts.seed + n * 31));
+      }
+    }
+  }
+  return seededShuffle(questions, opts.seed).slice(0, opts.length);
+}
+
+/** How many ABCD questions the current filter can produce. */
+export function gamePoolSize(cards: Card[], tracks?: Track[]): number {
+  return buildGameQuestions(cards, { tracks, length: Number.POSITIVE_INFINITY, seed: 1 }).length;
+}

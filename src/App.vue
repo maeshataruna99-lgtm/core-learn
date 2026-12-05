@@ -47,6 +47,7 @@ const navGroups: { title: Key; items: NavLink[] }[] = [
       { id: 'home', to: '/', label: 'nav.home', icon: 'home' },
       { id: 'learn', to: '/learn', label: 'nav.learn', icon: 'book-open' },
       { id: 'practice', to: '/practice', label: 'nav.practice', icon: 'target' },
+      { id: 'game', to: '/game', label: 'nav.game', icon: 'play' },
     ],
   },
   {
@@ -78,6 +79,12 @@ const mobilePrimary: NavLink[] = [
 // Exclude routes already pinned in the mobile bottom bar and the featured MGS card.
 const mobileDrawerGroups: { title: Key; items: NavLink[] }[] = [
   {
+    title: 'nav.group.study',
+    items: [
+      { id: 'game', to: '/game', label: 'nav.game', icon: 'play' },
+    ],
+  },
+  {
     title: 'nav.group.reference',
     items: [
       { id: 'wiki', to: '/wiki', label: 'nav.wiki', icon: 'library' },
@@ -95,7 +102,7 @@ const mobileDrawerGroups: { title: Key; items: NavLink[] }[] = [
 ];
 
 const mobileSecondaryActive = computed(() =>
-  ['/wiki', '/lab', '/mycv', '/progress', '/settings'].includes(route.path),
+  ['/wiki', '/lab', '/mycv', '/progress', '/settings', '/game'].includes(route.path),
 );
 
 const themeIcon = computed<IconName>(() => {
