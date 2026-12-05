@@ -12,6 +12,12 @@ export interface GameBuildOptions {
   tracks?: Track[];
   length: number;
   seed: number;
+  /**
+   * Optional display transform (e.g. localization) applied to the card text
+   * used in the built questions. Eligibility and distractor selection always
+   * run on the source cards, so the question set is identical either way.
+   */
+  localize?: (card: Card) => Card;
 }
 
 /** Flashcards become choice questions only when the back is short enough to read as an option. */
@@ -38,15 +44,16 @@ function withShuffledOptions(card: Card, options: string[], answerIndex: number,
  * `bugspot` cards stay out: spotting buggy lines does not fit four text options.
  */
 export function buildGameQuestions(cards: Card[], opts: GameBuildOptions): GameQuestion[] {
+  const loc = opts.localize ?? ((c: Card) => c);
   const pool = cards.filter((c) => !opts.tracks?.length || opts.tracks.includes(c.track));
 
   const flashcards = pool.filter(
     (c): c is Flashcard => c.type === 'flashcard' && c.back.length <= MAX_OPTION_LENGTH,
   );
-  const backsByTrack = new Map<Track, string[]>();
+  const backsByTrack = new Map<Track, Flashcard[]>();
   for (const f of flashcards) {
     const arr = backsByTrack.get(f.track) ?? [];
-    arr.push(f.back);
+    arr.push(f);
     backsByTrack.set(f.track, arr);
   }
 
@@ -55,18 +62,27 @@ export function buildGameQuestions(cards: Card[], opts: GameBuildOptions): GameQ
   for (const card of pool) {
     n++;
     if (card.type === 'mcq' || card.type === 'output') {
-      questions.push(withShuffledOptions(card, [...card.options], card.answerIndex, opts.seed + n * 31));
+      const display = loc(card);
+      if (display.type === 'mcq' || display.type === 'output') {
+        questions.push(withShuffledOptions(display, [...display.options], card.answerIndex, opts.seed + n * 31));
+      }
     } else if (card.type === 'flashcard' && card.back.length <= MAX_OPTION_LENGTH) {
-      const sameTrack = (backsByTrack.get(card.track) ?? []).filter((b) => b !== card.back);
-      const otherTracks = flashcards.filter((f) => f.track !== card.track).map((f) => f.back);
+      const display = loc(card);
+      if (display.type !== 'flashcard') continue;
+      const correct = display.back;
+      const sameTrack = (backsByTrack.get(card.track) ?? []).filter((f) => f.id !== card.id);
+      const otherTracks = flashcards.filter((f) => f.track !== card.track);
       const distractors = [
-        ...new Set([
-          ...seededShuffle(sameTrack, opts.seed + n * 17),
-          ...seededShuffle(otherTracks, opts.seed + n * 13),
-        ]),
+        ...new Set(
+          [...seededShuffle(sameTrack, opts.seed + n * 17), ...seededShuffle(otherTracks, opts.seed + n * 13)]
+            .map((f) => loc(f))
+            .filter((f): f is Flashcard => f.type === 'flashcard')
+            .map((f) => f.back)
+            .filter((b) => b !== correct),
+        ),
       ].slice(0, 3);
       if (distractors.length === 3) {
-        questions.push(withShuffledOptions(card, [card.back, ...distractors], 0, opts.seed + n * 31));
+        questions.push(withShuffledOptions(display, [correct, ...distractors], 0, opts.seed + n * 31));
       }
     }
   }

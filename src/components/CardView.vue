@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { isCorrect } from '../core/answers.ts';
+import { localizeCard } from '../core/localize.ts';
 import { changedLines } from '../core/diff.ts';
 import type { Card } from '../core/types.ts';
 import { useHighlightedLines } from '../composables/useHighlight.ts';
@@ -15,6 +16,12 @@ const emit = defineEmits<{ next: [correct: boolean] }>();
 const t = useT();
 const { store } = useStore();
 const primerText = computed(() => props.card.primer?.[store.settings.language] ?? '');
+const view = computed(() => localizeCard(props.card, store.settings.language));
+const viewFront = computed(() => (view.value.type === 'flashcard' ? view.value.front : ''));
+const viewBack = computed(() => (view.value.type === 'flashcard' ? view.value.back : ''));
+const viewQuestion = computed(() => (view.value.type === 'mcq' ? view.value.question : ''));
+const viewOptions = computed(() => (view.value.type === 'mcq' || view.value.type === 'output' ? view.value.options : []));
+const viewAnswerIndex = computed(() => (view.value.type === 'mcq' || view.value.type === 'output' ? view.value.answerIndex : -1));
 const box = computed(() => store.progress[props.card.id]?.box ?? 0);
 
 const flipped = ref(false);
@@ -187,12 +194,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
           "
         >
           <p class="text-lg font-semibold leading-snug text-slate-900 sm:text-xl dark:text-slate-50">
-            {{ card.front }}
+            {{ viewFront }}
           </p>
 
           <Transition name="panel">
             <div v-if="flipped" class="mt-4 border-t border-indigo-200/80 pt-4 text-slate-800 dark:border-indigo-800/60 dark:text-slate-200">
-              <FormattedText :text="card.back" />
+              <FormattedText :text="viewBack" />
             </div>
             <div v-else class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-300">
               <span>{{ t('card.revealHint') }}</span>
@@ -231,7 +238,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
       <template v-else-if="card.type === 'mcq' || card.type === 'output'">
         <div v-if="card.type === 'mcq'" class="text-slate-900 dark:text-slate-50">
           <div class="text-lg font-semibold leading-snug">
-            <FormattedText :text="card.question" />
+            <FormattedText :text="viewQuestion" />
           </div>
         </div>
         <template v-else>
@@ -240,7 +247,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
         </template>
 
         <ul class="space-y-2.5">
-          <li v-for="(opt, i) in card.options" :key="i">
+          <li v-for="(opt, i) in viewOptions" :key="i">
             <button
               type="button"
               class="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all"
@@ -256,7 +263,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
               </span>
               <span class="min-w-0 flex-1 text-[15px] leading-snug">{{ opt }}</span>
               <span
-                v-if="answered && i === card.answerIndex"
+                v-if="answered && i === viewAnswerIndex"
                 class="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
               >
                 <AppIcon name="check" :size="16" />
@@ -377,7 +384,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
           </div>
 
           <div class="text-slate-800 dark:text-slate-100">
-            <FormattedText :text="card.explanation" />
+            <FormattedText :text="view.explanation" />
           </div>
 
           <div v-if="card.source || card.docsUrl" class="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">

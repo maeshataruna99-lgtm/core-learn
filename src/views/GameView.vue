@@ -5,13 +5,14 @@ import CodeBlock from '../components/CodeBlock.vue';
 import FormattedText from '../components/FormattedText.vue';
 import { useStore } from '../composables/useStore.ts';
 import { buildGameQuestions, gamePoolSize } from '../core/game.ts';
+import { localizeCard } from '../core/localize.ts';
 import type { GameQuestion } from '../core/game.ts';
 import { TRACKS } from '../core/types.ts';
 import type { Track } from '../core/types.ts';
 import { useT } from '../i18n/index.ts';
 
 const t = useT();
-const { cards, answer } = useStore();
+const { cards, store, answer } = useStore();
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
 const QUESTION_SECONDS = 30;
@@ -77,10 +78,12 @@ function startTimer() {
 }
 
 function start() {
+  const lang = store.settings.language;
   const built = buildGameQuestions(cards, {
     tracks: form.tracks.length ? form.tracks : undefined,
     length: form.length,
     seed: Date.now(),
+    localize: (c) => localizeCard(c, lang),
   });
   if (!built.length) return;
   questions.value = built;
