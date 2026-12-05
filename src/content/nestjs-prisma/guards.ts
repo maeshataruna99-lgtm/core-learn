@@ -76,7 +76,7 @@ export class AuthGuard implements CanActivate {
       'To make queries run in parallel faster',
     ],
     answerIndex: 0,
-    explanation: '$transaction gives atomicity: if any operation throws, every write in the transaction is rolled back.',
+    explanation: '$transaction gives atomicity: if any operation throws, Prisma rolls back every write in the transaction.',
     source: { repo: 'maeshataruna99-lgtm/core-forge-simrs' },
     docsUrl: 'https://www.prisma.io/docs/orm/prisma-client/queries/transactions',
   },

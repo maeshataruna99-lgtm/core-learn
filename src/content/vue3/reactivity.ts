@@ -6,8 +6,8 @@ export const cards: Card[] = [
   {
     ...base, id: 'vue3/reactivity/ref-vs-reactive', topic: 'reactivity', type: 'flashcard', level: 'beginner', tags: ['ref', 'reactive'],
     front: 'ref vs reactive',
-    back: 'ref wraps any value and is accessed through .value in script (auto-unwrapped in templates). reactive makes an object deeply reactive, but only objects, and its properties must not be destructured.',
-    explanation: 'Most Vue code uses ref for everything because it works with primitives and can be reassigned safely.',
+    back: 'ref wraps any value and you access it through .value in script (Vue auto-unwraps it in templates). reactive makes an object deeply reactive, but only objects, and you must not destructure its properties.',
+    explanation: 'Most Vue code uses ref for everything because it works with primitives and you can reassign it safely.',
     docsUrl: 'https://vuejs.org/guide/essentials/reactivity-fundamentals.html',
   },
   {
@@ -45,7 +45,7 @@ console.log(state.count, typeof count === 'object' ? count.value : count);`,
   {
     ...base, id: 'vue3/composition-api/computed-vs-watch', topic: 'composition-api', type: 'mcq', level: 'beginner', tags: ['computed', 'watch'],
     question: 'You need a value derived from other state, cached until its dependencies change. What do you use?',
-    options: ['computed', 'watch', 'onMounted', 'provide'],
+    options: ['computed', 'watch', 'onMounted', '`provide`'],
     answerIndex: 0,
     explanation: 'computed is lazy and cached. Use watch for side effects (API calls, logging) in response to changes, not for deriving values.',
     docsUrl: 'https://vuejs.org/guide/essentials/computed.html',

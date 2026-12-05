@@ -18,14 +18,14 @@ export const cards: Card[] = [
       'Vue registers every file in the project',
     ],
     answerIndex: 0,
-    explanation: 'Auto-imports are resolved at build time, so unused ones are tree-shaken. Explicit imports still work and are clearer when a name could be ambiguous.',
+    explanation: 'The build resolves auto-imports at build time, so tree-shaking removes unused ones. Explicit imports still work and are clearer when a name could be ambiguous.',
     source: { repo: simrs, path: 'apps/web/composables/master/mcu/useMcuAlergiApi.ts' },
     docsUrl: `${nuxt}/4.x/guide/concepts/auto-imports`,
   },
   {
     ...base, topic: 'nuxt', id: 'vue3/nuxt/usefetch-vs-fetch', type: 'flashcard', level: 'intermediate', tags: ['nuxt', 'ssr'],
     front: 'useFetch vs $fetch in Nuxt',
-    back: 'useFetch is for loading data in a component or page: it runs on the server, passes the result to the client in the payload, and avoids a second request on hydration. $fetch is a plain request function for event handlers such as clicks and form submits.',
+    back: 'useFetch loads data in a component or page: it runs on the server and passes the result in the payload. That avoids a second request on hydration. $fetch is a plain request function for event handlers such as clicks and form submits.',
     explanation: 'Calling $fetch at the top level of a component fetches twice (once on the server, once on the client).',
     docsUrl: `${nuxt}/4.x/getting-started/data-fetching`,
   },
@@ -47,8 +47,8 @@ export const cards: Card[] = [
     ...base, topic: 'vue-query', id: 'vue3/vue-query/query-key', type: 'mcq', level: 'intermediate', tags: ['tanstack', 'cache'],
     question: 'In `useQuery({ queryKey: computed(() => ["mcu-alergi", "find-by-id", findId.value]) })`, what happens when findId changes?',
     options: [
-      'The key changes, so the query is looked up (and fetched if needed) under the new key',
-      'The old result is overwritten in place',
+      'The key changes, so TanStack Query looks up (and fetches if needed) the query under the new key',
+      'TanStack Query overwrites the old result in place',
       'Nothing; keys are read once',
       'The component remounts',
     ],
@@ -60,7 +60,7 @@ export const cards: Card[] = [
   {
     ...base, topic: 'vue-query', id: 'vue3/vue-query/enabled', type: 'flashcard', level: 'intermediate', tags: ['tanstack'],
     front: 'What is the `enabled` option for in useQuery?',
-    back: 'It turns automatic fetching on or off. With enabled: computed(() => findId.value !== null) the query waits until an id has been chosen, instead of requesting /by-id/null.',
+    back: 'It turns automatic fetching on or off. With enabled: computed(() => findId.value !== null) the query waits until the user chooses an id, instead of requesting /by-id/null.',
     explanation: 'Dependent queries use enabled so a request only starts once its inputs exist.',
     source: { repo: simrs, path: 'apps/web/composables/master/mcu/useMcuAlergiApi.ts' },
     docsUrl: `${tq}/guides/dependent-queries`,
@@ -69,9 +69,9 @@ export const cards: Card[] = [
     ...base, topic: 'vue-query', id: 'vue3/vue-query/stale-time', type: 'mcq', level: 'intermediate', tags: ['tanstack', 'cache'],
     question: 'What does staleTime control in TanStack Query?',
     options: [
-      'How long cached data counts as fresh before it may be refetched in the background',
+      'How long cached data counts as fresh before TanStack Query may refetch it in the background',
       'How long to wait before showing a spinner',
-      'When the cache is deleted from memory',
+      'When TanStack Query deletes the cache from memory',
       'The request timeout',
     ],
     answerIndex: 0,
@@ -81,7 +81,7 @@ export const cards: Card[] = [
   {
     ...base, topic: 'vue-query', id: 'vue3/vue-query/invalidate-after-mutation', type: 'flashcard', level: 'intermediate', tags: ['tanstack', 'mutations'],
     front: 'After a successful create/update mutation, how do you refresh a list query?',
-    back: 'Call queryClient.invalidateQueries({ queryKey: [...] }) in the mutation\'s onSuccess. Matching queries are marked stale and refetched if they are in use.',
+    back: 'Call queryClient.invalidateQueries({ queryKey: [...] }) in the mutation\'s onSuccess. TanStack Query marks matching queries stale and refetches them if components use them.',
     explanation: 'Invalidating by key prefix refreshes every variant (page, filters) of that list at once.',
     source: { repo: simrs, path: 'apps/web/composables/master/mcu/useMcuAlergiApi.ts' },
     docsUrl: `${tq}/guides/invalidations-from-mutations`,
@@ -91,7 +91,7 @@ export const cards: Card[] = [
     ...base, topic: 'pinia', id: 'vue3/pinia/store-to-refs', type: 'mcq', level: 'intermediate', tags: ['pinia', 'reactivity'],
     question: 'You write `const { count } = useCounterStore()` and the template never updates. What fixes it?',
     options: [
-      'Use storeToRefs(useCounterStore()) for state and getters; actions can be destructured directly',
+      'Use storeToRefs(useCounterStore()) for state and getters; you can destructure actions directly',
       'Wrap the store in JSON.stringify',
       'Call $reset() first',
       'Use var instead of const',
@@ -112,7 +112,7 @@ export const cards: Card[] = [
     ...base, topic: 'forms', id: 'vue3/forms/v-model-modifiers', type: 'mcq', level: 'beginner', tags: ['v-model'],
     question: 'A select uses `v-model.number="length"` with `<option :value="10">`. What does .number add?',
     options: [
-      'It casts the bound value with parseFloat, keeping the string if it cannot be parsed',
+      'It casts the bound value with parseFloat, keeping the string if parseFloat cannot parse it',
       'It restricts the input to digits',
       'It formats the display with commas',
       'It rejects decimals',
@@ -124,7 +124,7 @@ export const cards: Card[] = [
   // ---- composition-api (more) ----
   {
     ...base, topic: 'composition-api', id: 'vue3/composition-api/provide-inject', type: 'mcq', level: 'intermediate', tags: ['provide-inject'],
-    question: 'When is provide/inject a good fit?',
+    question: 'When is `provide/inject` a good fit?',
     options: [
       'Passing data from an ancestor to deep descendants without threading props through every level',
       'Sharing state between unrelated pages',
@@ -132,7 +132,7 @@ export const cards: Card[] = [
       'Persisting data across reloads',
     ],
     answerIndex: 0,
-    explanation: 'It scopes shared values to a component subtree (a form, a tabs widget). Provide readonly refs or functions so descendants cannot mutate state arbitrarily; use a store for app-wide state.',
+    explanation: 'It scopes shared values to a component subtree (a form, a tabs widget). Pass readonly refs or functions so descendants cannot mutate state arbitrarily; use a store for app-wide state.',
     docsUrl: `${vue}/guide/components/provide-inject.html`,
   },
   {
@@ -160,7 +160,7 @@ export const cards: Card[] = [
     ...base, topic: 'reactivity', id: 'vue3/reactivity/watch-vs-watch-effect', type: 'flashcard', level: 'intermediate', tags: ['watch'],
     front: 'watch vs watchEffect',
     back: 'watch takes explicit sources, is lazy by default (use { immediate: true } to run at once), and gives you the old and new values. watchEffect runs immediately and tracks whatever reactive values it reads, with no old value.',
-    explanation: 'Choose watch when you care about which value changed; watchEffect when the effect is simply "keep this in sync with whatever it uses".',
+    explanation: 'Choose watch when you care about which value changed; choose watchEffect when the effect only keeps code in sync with whatever it uses.',
     docsUrl: `${vue}/guide/essentials/watchers.html#watch-vs-watcheffect`,
   },
   // ---- router (more) ----

@@ -7,11 +7,11 @@ export const cards: Card[] = [
   {
     ...base, id: 'cs-basics/oop/four-pillars', level: 'beginner', type: 'flashcard', tags: ['oop', 'interview'],
     primer: {
-      en: 'Object-oriented programming (OOP) organizes a program as objects: things that hold data and the actions that work on that data, like a Car with a speed and a brake() method. Four ideas keep this approach tidy.',
+      en: 'Object-oriented programming (OOP) organizes a program as objects. Each object holds data and actions, like a Car with speed and brake(). Four ideas keep this approach tidy.',
       id: 'Object-oriented programming (OOP) menyusun program sebagai objek: sesuatu yang menyimpan data beserta aksi yang bekerja pada data itu, misalnya Car dengan speed dan method brake(). Empat gagasan menjaga pendekatan ini tetap rapi.',
     },
     front: 'What are the four pillars of OOP?',
-    back: 'Encapsulation (bundle data with the code that uses it and hide the details), Abstraction (expose only what is needed), Inheritance (a class reuses and extends another), Polymorphism (one interface, many implementations).',
+    back: 'Encapsulation bundles data and code and hides details. Abstraction exposes only what callers need. Inheritance lets a class reuse and extend another. Polymorphism gives one interface many implementations.',
     explanation: 'A short way to remember: hide the inside, show the essentials, reuse a parent, and let one call behave differently per object.',
     docsUrl: 'https://docs.oracle.com/javase/tutorial/java/concepts/index.html',
   },
@@ -36,20 +36,20 @@ export const cards: Card[] = [
     ...base, id: 'cs-basics/oop/abstraction-vs-encapsulation', level: 'intermediate', type: 'mcq', tags: ['abstraction', 'interview'],
     question: 'How does abstraction differ from encapsulation?',
     options: [
-      'Abstraction decides what to show (a simple interface); encapsulation hides how it is stored and protects the data',
+      'Abstraction decides what to show (a simple interface); encapsulation hides internal storage and protects data',
       'They mean exactly the same thing',
       'Abstraction is only for databases',
       'Encapsulation means a class cannot have methods',
     ],
     answerIndex: 0,
-    explanation: 'A List interface is an abstraction: you ask for add() and get() without caring how. Encapsulation is why ArrayList\'s internal array is private. In Java, abstraction is expressed with interfaces and abstract classes.',
+    explanation: 'A List interface is an abstraction: you ask for add() and get() without caring how. Encapsulation is why ArrayList\'s internal array is private. In Java, interfaces and abstract classes express abstraction.',
     docsUrl: 'https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html',
   },
   {
     ...base, id: 'cs-basics/oop/inheritance', level: 'beginner', type: 'flashcard', tags: ['inheritance', 'interview'],
     primer: {
       en: 'A Dog is an Animal, so it should be able to do what every Animal does. Inheritance lets the Dog class reuse the Animal class and then add or change behavior.',
-      id: 'Dog adalah Animal, jadi ia seharusnya bisa melakukan apa yang dilakukan setiap Animal. Inheritance memungkinkan class Dog memakai ulang class Animal lalu menambah atau mengubah perilaku.',
+      id: 'Dog adalah Animal, jadi Dog bisa menjalankan semua aksi Animal. Inheritance memungkinkan class Dog memakai ulang class Animal lalu menambah atau mengubah perilaku.',
     },
     front: 'What is inheritance and what is its main risk?',
     back: 'A subclass reuses the fields and methods of a superclass (an "is-a" relationship) and can override behavior. The risk is tight coupling: changes in the parent can break every child, and deep hierarchies become hard to understand.',
@@ -60,7 +60,7 @@ export const cards: Card[] = [
     ...base, id: 'cs-basics/oop/diamond-problem', level: 'intermediate', type: 'mcq', tags: ['inheritance', 'interview'],
     question: 'What is the diamond problem and how does Java avoid it for classes?',
     options: [
-      'A class inheriting the same method from two parents is ambiguous; Java allows only one superclass (interfaces with defaults must be resolved explicitly)',
+      'Inheriting the same method from two parents creates ambiguity; Java allows one superclass and requires explicit interface overrides',
       'A graphics bug in IDEs',
       'A problem with loops of exactly four iterations',
       'A rule that every class needs four fields',
@@ -72,7 +72,7 @@ export const cards: Card[] = [
   {
     ...base, id: 'cs-basics/oop/polymorphism-kinds', level: 'intermediate', type: 'flashcard', tags: ['polymorphism', 'interview'],
     front: 'What are compile-time and runtime polymorphism?',
-    back: 'Compile-time (static) polymorphism is method overloading: the compiler picks a method by the argument types. Runtime (dynamic) polymorphism is method overriding: the JVM picks the implementation by the actual object type when the call runs, so a List variable can hold an ArrayList or a LinkedList.',
+    back: 'Compile-time (static) polymorphism is method overloading: the compiler picks a method by argument types. Runtime (dynamic) polymorphism is method overriding: the JVM picks the implementation by actual object type at runtime. Thus a List variable can hold an ArrayList or a LinkedList.',
     explanation: 'Dynamic dispatch is what makes "program to an interface" work in Spring: the injected interface hides the real implementation.',
     docsUrl: 'https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html',
   },
@@ -106,7 +106,7 @@ export const cards: Card[] = [
       'A program may have only one class',
     ],
     answerIndex: 0,
-    explanation: 'It is the S in SOLID. A UserService that validates input, sends email and writes SQL has three reasons to change; split those jobs so each can change and be tested alone. Spring\'s controller, service and repository layers follow it.',
+    explanation: 'It is the S in SOLID. A UserService that validates input, sends email, and writes SQL has three reasons to change. Split those jobs so you can change and test each alone. Spring\'s controller, service and repository layers follow it.',
     docsUrl: 'https://en.wikipedia.org/wiki/Single-responsibility_principle',
   },
   {

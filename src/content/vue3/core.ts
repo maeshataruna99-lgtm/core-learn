@@ -49,13 +49,13 @@ const count = ref(0);
 <template>
   <button @click="count++">{{ count }}</button>
 </template>`,
-    explanation: 'Top-level refs are unwrapped automatically in templates, so count.value is undefined there. Write {{ count }}. Use .value only in script.',
+    explanation: 'Vue unwraps top-level refs automatically in templates, so count.value equals undefined there. Write {{ count }}. Use .value only in script.',
     docsUrl: `${vue}/guide/essentials/reactivity-fundamentals.html#ref-unwrapping-in-templates`,
   },
   {
     ...base, topic: 'reactivity', id: 'vue3/reactivity/next-tick', type: 'flashcard', level: 'intermediate', tags: ['dom'],
     front: 'Why would you await nextTick() after changing state?',
-    back: 'Vue batches DOM updates and applies them asynchronously. After mutating state, the DOM is not updated yet; await nextTick() resolves once it has been.',
+    back: 'Vue batches DOM updates and applies them asynchronously. After mutating state, the DOM has not updated yet; await nextTick() resolves once Vue updates the DOM.',
     explanation: 'Typical use: focus an input that was just rendered with v-if.',
     docsUrl: `${vue}/api/general.html#nexttick`,
   },
@@ -63,7 +63,7 @@ const count = ref(0);
     ...base, topic: 'reactivity', id: 'vue3/reactivity/shallow-ref', type: 'mcq', level: 'advanced', tags: ['performance'],
     question: 'When is shallowRef a better choice than ref?',
     options: [
-      'For large objects you replace as a whole, so deep tracking is wasted work',
+      'For large objects you replace as a whole, where deep tracking wastes work',
       'For primitive values only',
       'When you need two-way binding',
       'Whenever you use TypeScript',
@@ -95,8 +95,8 @@ const count = ref(0);
   },
   {
     ...base, topic: 'composition-api', id: 'vue3/composition-api/cleanup', type: 'mcq', level: 'intermediate', tags: ['lifecycle'],
-    question: 'A component adds a window resize listener in onMounted. Where should it be removed?',
-    options: ['onUnmounted (or onBeforeUnmount)', 'onUpdated', 'It is removed automatically', 'In the template'],
+    question: 'A component adds a window resize listener in onMounted. Where should you remove it?',
+    options: ['onUnmounted (or onBeforeUnmount)', 'onUpdated', 'Vue removes it automatically', 'In the template'],
     answerIndex: 0,
     explanation: 'Listeners and timers outlive the component unless you clean them up, which causes leaks and updates to unmounted components.',
     docsUrl: `${vue}/api/composition-api-lifecycle.html`,
@@ -128,7 +128,7 @@ function inc() {
   emit('update:count', props.count + 1);
 }
 </script>`,
-    explanation: 'Props are readonly; Vue warns and the parent value is not changed. Emit an event (or use defineModel) and let the parent update its state.',
+    explanation: 'Props are readonly; Vue warns and does not change the parent value. Emit an event (or use defineModel) and let the parent update its state.',
     docsUrl: `${vue}/guide/components/props.html#one-way-data-flow`,
   },
   // ---- router (more) ----

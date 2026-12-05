@@ -19,7 +19,7 @@ export const cards: Card[] = [
       'They are identical',
     ],
     answerIndex: 0,
-    explanation: 'Use v-show for something toggled very often (cheap: one CSS change). Use v-if when the condition rarely changes or the content is expensive to create, because a false v-if renders nothing at all.',
+    explanation: 'Use v-show for an element that toggles often (cheap: one CSS change). Use v-if when the condition rarely changes or the content is expensive to create, because a false v-if renders nothing at all.',
     docsUrl: `${vue}/guide/essentials/conditional.html#v-if-vs-v-show`,
   },
   {
@@ -53,13 +53,13 @@ export const cards: Card[] = [
     question: 'Where should you start a request that needs the rendered DOM (for example to focus an input)?',
     options: ['onMounted', 'onBeforeMount', 'Directly at the top of the template', 'onUnmounted'],
     answerIndex: 0,
-    explanation: 'onMounted runs after the component is inserted into the page, so template refs are available. In the Composition API, setup() itself plays the role of the old beforeCreate and created hooks.',
+    explanation: 'onMounted runs after Vue inserts the component into the page, so template refs are available. In the Composition API, setup() itself plays the role of the old beforeCreate and created hooks.',
     docsUrl: `${vue}/guide/essentials/lifecycle.html`,
   },
   {
     ...base, topic: 'vue-interview', id: 'vue3/vue-interview/virtual-dom', level: 'intermediate', type: 'flashcard', tags: ['virtual-dom', 'interview'],
     front: 'What is the virtual DOM and how is it different from the Shadow DOM?',
-    back: 'The virtual DOM is a lightweight JavaScript tree Vue uses to work out the smallest set of changes to apply to the real DOM after state changes. The Shadow DOM is a browser feature (web components) that encapsulates markup and styles inside an element; it is unrelated to Vue\'s rendering strategy.',
+    back: 'The virtual DOM is a lightweight JavaScript tree. Vue uses it to compute the smallest set of changes to the real DOM after state changes. The Shadow DOM is a browser feature (web components) that encapsulates markup and styles inside an element and does not relate to Vue rendering.',
     explanation: 'Vue 3 also compiles templates ahead of time to mark static and dynamic parts, so it can skip diffing work.',
     docsUrl: `${vue}/guide/extras/rendering-mechanism.html`,
   },
@@ -84,7 +84,7 @@ export const cards: Card[] = [
     ...base, topic: 'vue-interview', id: 'vue3/vue-interview/v-model-two-way', level: 'beginner', type: 'flashcard', tags: ['v-model', 'interview'],
     primer: {
       en: 'Normally data flows one way: variable to screen. For form fields you also want the other way: what the user types updates the variable. `v-model` does both.',
-      id: 'Biasanya data mengalir satu arah: dari variabel ke layar. Untuk field form kamu juga butuh arah sebaliknya: apa yang diketik pengguna memperbarui variabel. `v-model` melakukan keduanya.',
+      id: 'Biasanya data mengalir satu arah: dari variabel ke layar. Untuk field form kamu juga butuh arah sebaliknya: apa yang diketik pengguna memperbarui variabel. `v-model` menangani keduanya.',
     },
     front: 'What is v-model and what does it expand to?',
     back: 'Two-way binding for form inputs and components. On an input it is shorthand for :value="text" plus @input="text = $event.target.value". On a component it passes a modelValue prop and listens for update:modelValue (defineModel wraps this).',

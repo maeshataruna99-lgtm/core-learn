@@ -45,7 +45,7 @@ public User create(@RequestBody CreateUser body) {
 public User create(@Valid @RequestBody CreateUser body) {
     return service.create(body);
 }`,
-    explanation: 'Bean Validation annotations on the record do nothing unless the parameter is annotated with @Valid (or @Validated). Invalid bodies reach the service.',
+    explanation: 'Bean Validation annotations on the record do nothing unless you annotate the parameter with @Valid (or @Validated). Invalid bodies reach the service.',
     docsUrl: 'https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html',
   },
   {

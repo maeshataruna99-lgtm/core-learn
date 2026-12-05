@@ -34,7 +34,7 @@ export const realQuiz: Record<string, LabQuiz[]> = {
   ],
   'tax-source': [
     {
-      q: { en: 'How is an image citation stored?', id: 'Bagaimana sitasi pada gambar disimpan?' },
+      q: { en: 'How is an image citation stored?', id: 'Bagaimana sistem menyimpan sitasi pada gambar?' },
       options: [
         { en: 'As pixel coordinates of the original file', id: 'Sebagai koordinat piksel file asli' },
         { en: 'As a page number', id: 'Sebagai nomor halaman' },
@@ -56,7 +56,7 @@ export const realQuiz: Record<string, LabQuiz[]> = {
       explain: { en: 'The UI draws exactly the bbox it receives. The model placed it near, not on, the right line, so the excerpt "SPT PEMBETULAN KE- 0" is the better clue.', id: 'UI menggambar persis bbox yang diterimanya. Model menaruhnya dekat, bukan tepat, di baris yang benar, jadi kutipan "SPT PEMBETULAN KE- 0" adalah petunjuk yang lebih baik.' },
     },
     {
-      q: { en: '"Nama Wajib Pajak" is marked MISSING, yet the scan shows "PT ABC EFG". What is the right reaction?', id: '"Nama Wajib Pajak" ditandai MISSING, padahal scan menampilkan "PT ABC EFG". Apa reaksi yang tepat?' },
+      q: { en: 'The output marks "Nama Wajib Pajak" as MISSING, yet the scan shows "PT ABC EFG". What is the right reaction?', id: '"Nama Wajib Pajak" ditandai MISSING, padahal scan menampilkan "PT ABC EFG". Apa reaksi yang tepat?' },
       options: [
         { en: 'Trust the marker, since markers mean the model was careful', id: 'Percayai marker, karena marker berarti model berhati-hati' },
         { en: 'Delete the item from the result', id: 'Hapus item dari hasil' },
@@ -115,7 +115,7 @@ export const realQuiz: Record<string, LabQuiz[]> = {
       explain: { en: 'Line 3 and line 8c (600.000 = 600.000) passed. Lines 9 and 11 were "not evaluated" because line.9 was not extracted.', id: 'Baris 3 dan baris 8c (600.000 = 600.000) lolos. Baris 9 dan 11 "not evaluated" karena line.9 tidak terekstrak.' },
     },
     {
-      q: { en: 'What happens to a rule whose input field was not extracted?', id: 'Apa yang terjadi pada aturan yang field inputnya tidak terekstrak?' },
+      q: { en: 'What happens to a rule when the model skips its input field?', id: 'Apa yang terjadi pada aturan yang field inputnya tidak terekstrak?' },
       options: [
         { en: 'It fails the whole run', id: 'Menggagalkan seluruh run' },
         { en: 'It is reported as "not evaluated" instead of guessed', id: 'Dilaporkan "not evaluated", bukan ditebak' },

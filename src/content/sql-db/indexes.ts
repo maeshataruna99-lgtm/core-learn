@@ -10,7 +10,7 @@ export const cards: Card[] = [
       'WHERE company_id = 7 ORDER BY created_at',
       'WHERE created_at > now() - interval \'1 day\' only',
       'WHERE lower(company_id::text) = \'7\'',
-      'None; composite indexes are never used',
+      'None; the database never uses composite indexes',
     ],
     answerIndex: 0,
     explanation: 'A composite B-tree index is usable from its leftmost column. Filtering only on the second column, or wrapping the first in a function, prevents an efficient index seek.',
@@ -20,7 +20,7 @@ export const cards: Card[] = [
   {
     ...base, id: 'sql-db/n-plus-one/what-is', topic: 'n-plus-one', type: 'flashcard', level: 'intermediate', tags: ['orm', 'performance'],
     front: 'What is the N+1 query problem and how do you fix it in Prisma?',
-    back: 'One query loads N rows, then one more query per row loads a relation (N+1 total). Fix by loading the relation in the first query (include, or a nested select of the relation), or with a single batched findMany using an `in` filter.',
+    back: 'One query loads N rows, then one more query per row loads a relation (N+1 total). Fix this by loading the relation in the first query (include, or nested select). Or run a single batched findMany using an `in` filter.',
     explanation: 'Check for it by logging queries: the same SELECT repeated with different ids is the giveaway.',
     docsUrl: 'https://www.prisma.io/docs/orm/prisma-client/queries/relation-queries',
   },

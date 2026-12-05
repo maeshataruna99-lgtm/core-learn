@@ -11,8 +11,8 @@ export const cards: Card[] = [
   {
     ...base, topic: 'spring-basics', id: 'java-spring/spring-basics/what-is-a-component', type: 'flashcard', tags: ['component', 'interview'],
     primer: {
-      en: 'Normally you create objects yourself with `new`. In Spring you hand that job to the framework: you mark a class with an annotation and Spring creates one object of it, keeps it, and gives it to whoever needs it.',
-      id: 'Biasanya kamu membuat objek sendiri dengan `new`. Di Spring, tugas itu diserahkan ke framework: kamu menandai sebuah class dengan annotation, lalu Spring yang membuat objeknya, menyimpannya, dan memberikannya ke bagian lain yang membutuhkan.',
+      en: 'Normally you create objects yourself with `new`. In Spring you hand that job to the framework. You mark a class with an annotation, and Spring creates, keeps, and injects one object of it.',
+      id: 'Biasanya kamu membuat objek sendiri dengan `new`. Di Spring, kamu menyerahkan tugas itu ke framework: kamu menandai class dengan annotation, lalu Spring membuat, menyimpan, dan memberikannya.',
     },
     front: 'What is a "component" in Spring?',
     back: 'A class annotated with @Component (or a specialization: @Service, @Repository, @Controller). Spring finds it by component scanning, creates one object of it and manages that object as a bean.',
@@ -22,12 +22,12 @@ export const cards: Card[] = [
   {
     ...base, topic: 'spring-basics', id: 'java-spring/spring-basics/what-is-a-bean', type: 'mcq', tags: ['bean', 'interview'],
     primer: {
-      en: 'Think of Spring as a warehouse. Every object the warehouse owns and looks after is called a bean. You ask the warehouse for a bean instead of building it yourself.',
+      en: 'Think of Spring as a warehouse. Developers call every object the warehouse owns and looks after a bean. You ask the warehouse for a bean instead of building it yourself.',
       id: 'Bayangkan Spring sebagai sebuah gudang. Setiap objek yang dimiliki dan diurus gudang itu disebut bean. Kamu meminta bean ke gudang, bukan membuatnya sendiri.',
     },
     question: 'What is a Spring bean?',
     options: [
-      'An object that is created, wired and managed by the Spring container',
+      'An object that the Spring container creates, wires, and manages',
       'Any Java class in the project',
       'A database table',
       'A JSON object sent by a client',
@@ -39,8 +39,8 @@ export const cards: Card[] = [
   {
     ...base, topic: 'spring-basics', id: 'java-spring/spring-basics/ioc-container', type: 'flashcard', tags: ['ioc', 'container'],
     primer: {
-      en: 'Inversion of Control (IoC) means the framework controls when objects are created and connected, not your code. "Inverted" because normally your code is in charge.',
-      id: 'Inversion of Control (IoC) artinya framework yang mengatur kapan objek dibuat dan dihubungkan, bukan kodemu. Disebut "inversi" karena biasanya kodemu yang memegang kendali.',
+      en: 'Inversion of Control (IoC) means the framework controls when to create and connect objects, not your code. "Inverted" because normally your code is in charge.',
+      id: 'Inversion of Control (IoC) artinya framework yang mengatur kapan membuat dan menghubungkan objek, bukan kodemu. Orang menyebutnya "inversi" karena biasanya kodemu yang memegang kendali.',
     },
     front: 'What is the IoC container (ApplicationContext)?',
     back: 'The part of Spring that creates the beans, connects them to each other (dependency injection) and manages their lifecycle. You describe what you need with annotations; the container does the construction.',
@@ -79,8 +79,8 @@ export const cards: Card[] = [
   {
     ...base, topic: 'spring-basics', id: 'java-spring/spring-basics/component-vs-bean-method', type: 'mcq', tags: ['bean', 'configuration'],
     primer: {
-      en: 'You can only put @Component on classes you wrote. For a class from a library you cannot edit (for example a RestClient or an ObjectMapper), you write a method that builds the object and mark the method with @Bean.',
-      id: '@Component hanya bisa dipasang pada class yang kamu tulis sendiri. Untuk class dari library yang tidak bisa kamu ubah (misalnya RestClient atau ObjectMapper), kamu menulis sebuah method yang membuat objeknya lalu menandai method itu dengan @Bean.',
+      en: 'You can only put @Component on classes you wrote. For a library class you cannot edit (like RestClient or ObjectMapper), write a `@Bean` method that builds it.',
+      id: '@Component hanya bisa kamu pasang pada class yang kamu tulis sendiri. Untuk class library yang tidak bisa kamu ubah (seperti RestClient), tulis method `@Bean` untuk membuatnya.',
     },
     question: 'You need to register an object from a third-party library as a bean. What do you use?',
     options: [
@@ -97,14 +97,14 @@ export const cards: Card[] = [
   {
     ...base, topic: 'spring-basics', id: 'java-spring/spring-basics/component-scan', type: 'mcq', tags: ['component-scan'],
     primer: {
-      en: 'Spring does not read every class in the world. At startup it walks through a package (and its sub-packages), looks for annotated classes and turns them into beans. This walk is called component scanning.',
+      en: 'Spring does not read every class in the world. At startup it walks through a package (and its sub-packages), looks for annotated classes and turns them into beans. Spring calls this walk component scanning.',
       id: 'Spring tidak membaca semua class di dunia. Saat start, ia menelusuri sebuah package (beserta sub-package-nya), mencari class yang diberi annotation, lalu mengubahnya menjadi bean. Penelusuran ini disebut component scanning.',
     },
     question: 'Your @Service class lives in com.other.app while the main class is in com.shop.app. Spring cannot find it. Why?',
     options: [
       'Component scanning only covers the main class\'s package and its sub-packages',
       '@Service only works on interfaces',
-      'Services must be declared in application.properties',
+      'Developers must declare services in application.properties',
       'Spring Boot cannot have more than one package',
     ],
     answerIndex: 0,
@@ -138,10 +138,10 @@ export const cards: Card[] = [
     ...base, topic: 'spring-basics', id: 'java-spring/spring-basics/application-properties', type: 'flashcard', tags: ['config'],
     primer: {
       en: 'Settings such as the server port or the database URL should not be written inside Java code. They go into a configuration file that Spring reads at startup.',
-      id: 'Pengaturan seperti port server atau URL database sebaiknya tidak ditulis di dalam kode Java. Pengaturan itu ditaruh di file konfigurasi yang dibaca Spring saat start.',
+      id: 'Sebaiknya kamu tidak menulis pengaturan seperti port server atau URL database di dalam kode Java. Taruh pengaturan itu di file konfigurasi agar Spring membacanya saat start.',
     },
     front: 'What is application.properties (or application.yml) for?',
-    back: 'It holds the application\'s configuration (server.port, spring.datasource.url, custom settings). Values can be overridden per environment with profiles or environment variables, without changing code.',
+    back: 'It holds the application\'s configuration (server.port, spring.datasource.url, custom settings). You can override values per environment with profiles or environment variables, without changing code.',
     explanation: 'Never commit real passwords there; read secrets from environment variables.',
     docsUrl: 'https://docs.spring.io/spring-boot/reference/features/external-config.html',
   },
@@ -177,12 +177,12 @@ export const cards: Card[] = [
   {
     ...base, topic: 'layers', id: 'java-spring/layers/what-is-a-repository', type: 'flashcard', tags: ['repository', 'interview'],
     primer: {
-      en: 'Imagine a librarian. You say "give me the book with this title" and you do not care which shelf it is on. A repository is that librarian for your data: other code asks it for objects and it handles how they are stored.',
+      en: 'Imagine a librarian. You say "give me the book with this title" and you do not care which shelf holds it. A repository is that librarian for your data: other code asks it for objects and it handles storage.',
       id: 'Bayangkan seorang pustakawan. Kamu bilang "tolong ambilkan buku dengan judul ini" dan kamu tidak peduli di rak mana bukunya. Repository adalah pustakawan itu untuk datamu: kode lain meminta objek kepadanya, dan ia yang mengurus cara penyimpanannya.',
     },
     front: 'What is a repository in Spring?',
     back: 'The data-access layer: an object that saves, finds and deletes entities and hides the database details from the rest of the app. In Spring it is a class marked @Repository, or most often an interface that extends a Spring Data repository such as JpaRepository.',
-    explanation: 'The service calls userRepository.findByEmail(email) and never writes SQL. That is the repository pattern: one place that knows how data is stored.',
+    explanation: 'The service calls userRepository.findByEmail(email) and never writes SQL. That is the repository pattern: one place that knows how to store data.',
     docsUrl: 'https://docs.spring.io/spring-data/commons/reference/repositories/core-concepts.html',
   },
   {
@@ -193,7 +193,7 @@ export const cards: Card[] = [
     },
     question: 'What is the main benefit of putting data access behind a repository?',
     options: [
-      'Business code stays independent of how data is stored, and the repository can be replaced by a fake in tests',
+      'Business code stays independent of storage details, and tests can replace the repository with a fake',
       'Queries run faster',
       'The database no longer needs a schema',
       'It removes the need for a service layer',
@@ -205,13 +205,13 @@ export const cards: Card[] = [
   {
     ...base, topic: 'layers', id: 'java-spring/layers/dto-vs-entity', type: 'mcq', tags: ['dto', 'entity'],
     primer: {
-      en: 'An entity mirrors a database table. A DTO (Data Transfer Object) is the shape you send over HTTP. They are often different: for example the entity has a password hash that must never be sent to a client.',
-      id: 'Entity mencerminkan sebuah tabel database. DTO (Data Transfer Object) adalah bentuk data yang dikirim lewat HTTP. Keduanya sering berbeda: misalnya entity punya hash password yang tidak boleh dikirim ke client.',
+      en: 'An entity mirrors a database table. A DTO (Data Transfer Object) is the shape you send over HTTP. They often differ: for example, the entity has a password hash that you must never send to a client.',
+      id: 'Entity mencerminkan sebuah tabel database. DTO (Data Transfer Object) adalah bentuk data untuk pengiriman lewat HTTP. Keduanya sering berbeda: misalnya entity punya hash password yang tidak boleh kamu kirim ke client.',
     },
     question: 'Why return a DTO from a controller instead of the JPA entity itself?',
     options: [
       'To control exactly which fields are exposed and avoid leaking internals such as password hashes',
-      'Because entities cannot be converted to JSON',
+      'Because JSON serialization fails on entities',
       'Because DTOs are faster to compile',
       'Because controllers cannot use entities',
     ],
@@ -235,8 +235,8 @@ export const cards: Card[] = [
   {
     ...base, topic: 'jpa-basics', id: 'java-spring/jpa-basics/jpa-hibernate-spring-data', type: 'mcq', tags: ['jpa', 'hibernate', 'interview'],
     primer: {
-      en: 'Three names that are easy to mix up: JPA is the rulebook, Hibernate is a company that follows the rulebook (does the real work), and Spring Data JPA is a helper on top that writes repetitive repository code for you.',
-      id: 'Tiga nama yang mudah tertukar: JPA adalah buku aturannya, Hibernate adalah pihak yang menjalankan aturan itu (yang bekerja sebenarnya), dan Spring Data JPA adalah pembantu di atasnya yang menulis kode repository berulang untukmu.',
+      en: 'Three names are easy to mix up: JPA is the rulebook, Hibernate follows the rulebook, and Spring Data JPA writes repetitive repository code for you.',
+      id: 'Tiga nama yang mudah tertukar: JPA adalah buku aturannya, Hibernate adalah pihak yang menjalankan aturan itu, dan Spring Data JPA menulis kode repository berulang untukmu.',
     },
     question: 'Which statement about JPA, Hibernate and Spring Data JPA is correct?',
     options: [
@@ -318,7 +318,7 @@ export const cards: Card[] = [
       id: 'Transaksi mengelompokkan beberapa langkah database agar semuanya terjadi atau tidak sama sekali. Transfer bank tidak boleh mengambil uang dari A lalu crash sebelum memberikannya ke B.',
     },
     front: 'What does @Transactional do on a service method?',
-    back: 'Spring starts a database transaction before the method runs, commits it if the method finishes normally, and rolls it back if an unchecked exception (RuntimeException) escapes.',
+    back: 'Spring starts a database transaction before the method runs and commits it if the method finishes normally. If an unchecked exception (RuntimeException) escapes, Spring rolls the transaction back.',
     explanation: 'Put it on service methods that change several rows or tables together. By default only RuntimeException and Error cause a rollback, not checked exceptions.',
     docsUrl: `${fw}/data-access/transaction/declarative/annotations.html`,
   },
@@ -330,8 +330,8 @@ export const cards: Card[] = [
       id: 'SQL berbicara tentang tabel dan kolom. JPQL mirip SQL tetapi berbicara tentang class dan field Java-mu. Hibernate menerjemahkannya menjadi SQL sungguhan untuk database yang kamu pakai.',
     },
     front: 'What is JPQL?',
-    back: 'Jakarta Persistence Query Language: an object-oriented query language defined by JPA. You query entities and their fields (FROM User u WHERE u.email = :email), not tables and columns, and the provider translates it to SQL for your database.',
-    explanation: 'Because it names entities, a JPQL query keeps working if you rename a table or switch databases, as long as the mapping is updated. The Hibernate query language guide says tables and columns cannot be referenced directly in HQL or JPQL.',
+    back: 'Jakarta Persistence Query Language: an object-oriented query language defined by JPA. You query entities and their fields (FROM User u WHERE u.email = :email), not tables and columns. The provider translates it to SQL for your database.',
+    explanation: 'Because it names entities, a JPQL query keeps working if you rename a table or switch databases, as long as you update the mapping. The Hibernate query language guide says HQL and JPQL cannot reference tables and columns directly.',
     docsUrl: 'https://docs.hibernate.org/orm/current/querylanguage/html_single/Hibernate_Query_Language.html',
   },
   {
@@ -348,7 +348,7 @@ export const cards: Card[] = [
       'JPQL works only with MySQL',
     ],
     answerIndex: 0,
-    explanation: 'JPQL is database-independent and uses Java names (case-sensitive for entity and field names). SQL is tied to the schema and the vendor\'s dialect.',
+    explanation: 'JPQL is database-independent and uses Java names (case-sensitive for entity and field names). SQL ties directly to the schema and the vendor\'s dialect.',
     docsUrl: 'https://docs.hibernate.org/orm/current/querylanguage/html_single/Hibernate_Query_Language.html',
   },
   {
@@ -386,13 +386,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT u FROM User u WHERE u.email = :email")
     Optional<User> findByEmail(@Param("email") String email);
 }`,
-    explanation: 'JPQL refers to the entity name User, not the table name users, because tables and columns cannot be referenced directly. Spring Data validates @Query at startup, so the application fails to start with an error such as "users is not mapped" or "could not resolve root entity". Use nativeQuery = true if you really want table names.',
+    explanation: 'JPQL refers to the entity name User, not the table name users, because queries cannot reference tables and columns directly. Spring Data validates @Query at startup. If validation fails, the application fails to start with `"users is not mapped"` or `"could not resolve root entity"`. Use nativeQuery = true if you want table names.',
     docsUrl: 'https://docs.hibernate.org/orm/current/querylanguage/html_single/Hibernate_Query_Language.html',
   },
   {
     ...base, topic: 'jpql', id: 'java-spring/jpql/native-query', type: 'mcq', tags: ['native-query'],
     primer: {
-      en: 'Sometimes JPQL cannot express what you need (a database-specific function, a very tuned query). Then you may write plain SQL and tell Spring it is native.',
+      en: 'Sometimes JPQL cannot express what you need (a database-specific function, a tuned query). Then you may write plain SQL and tell Spring it is native.',
       id: 'Kadang JPQL tidak bisa menyatakan apa yang kamu butuhkan (fungsi khusus database, query yang sangat dituning). Saat itu kamu boleh menulis SQL biasa dan memberi tahu Spring bahwa itu native.',
     },
     question: 'What does `@Query(value = "SELECT * FROM users WHERE email = ?1", nativeQuery = true)` do differently from a JPQL query?',
@@ -403,7 +403,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
       'It caches the result forever',
     ],
     answerIndex: 0,
-    explanation: 'Native queries use real SQL, so they are tied to your database vendor (Spring Data may still adjust a simple one for paging and sorting). Prefer JPQL or derived queries first, and use native SQL only when you need it.',
+    explanation: 'Native queries use real SQL, so they depend on your database vendor (Spring Data may still adjust a simple one for paging and sorting). Prefer JPQL or derived queries first, and use native SQL only when you need it.',
     docsUrl: `${data}/jpa/query-methods.html#jpa.query-methods.at-query`,
   },
   {
@@ -420,15 +420,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
       'User fetch(String sql)',
     ],
     answerIndex: 0,
-    explanation: 'findBy + a property name (Email) is parsed into WHERE email = ?. Names that do not follow the convention fail at startup, which is when you use @Query.',
+    explanation: 'Spring Data parses findBy + a property name (Email) into WHERE email = ?. Names that do not follow the convention fail at startup, so use @Query instead.',
     docsUrl: 'https://docs.spring.io/spring-data/commons/reference/repositories/query-methods-details.html',
   },
   // ================= java-basics (foundations, executed) =================
   {
     ...base, topic: 'java-basics', id: 'java-spring/java-basics/string-immutable', type: 'output', tags: ['strings'],
     primer: {
-      en: 'In Java a String never changes after it is created. Methods such as concat return a new String and leave the original alone.',
-      id: 'Di Java sebuah String tidak pernah berubah setelah dibuat. Method seperti concat mengembalikan String baru dan membiarkan yang asli.',
+      en: 'In Java a String never changes after you create it. Methods such as concat return a new String and leave the original alone.',
+      id: 'Di Java sebuah String tidak pernah berubah setelah kamu membuatnya. Method seperti concat mengembalikan String baru dan membiarkan yang asli.',
     },
     language: 'java',
     code: `public class Main {

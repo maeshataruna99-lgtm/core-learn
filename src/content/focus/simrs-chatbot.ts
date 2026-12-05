@@ -9,7 +9,7 @@ export const simrsChatbotTopics: FocusTopic[] = [
     id: 'simrs-chat-overview',
     title: {
       en: 'Intro: why the SIMRS Chatbot exists & architecture',
-      id: 'Intro: alasan Chatbot SIMRS dibuat & arsitekturnya',
+      id: 'Intro: alasan hadirnya Chatbot SIMRS & arsitekturnya',
     },
     what: {
       en: 'The SIMRS Chatbot is a hospital assistant built to help two groups of people: **patients** (checking doctor schedules, queue numbers, BPJS requirements, prescriptions, or bills via the patient portal) and **hospital staff** (looking up internal SOPs and workflows quickly via the web chat widget). Instead of guessing, it answers from official hospital documents and live database records, and hands off to human customer service whenever needed.',
@@ -47,11 +47,11 @@ export const simrsChatbotTopics: FocusTopic[] = [
       {
         q: {
           en: 'Why use RAG instead of fine-tuning an LLM on hospital SOPs?',
-          id: 'Mengapa memakai RAG daripada melakukan fine-tuning LLM pada SOP rumah sakit?',
+          id: 'Mengapa memakai RAG daripada fine-tuning LLM pada SOP rumah sakit?',
         },
         a: {
-          en: 'Hospital SOPs, tariffs, and BPJS requirements change frequently. With RAG, updating an answer only requires editing and republishing a Markdown document in `/master/ai-knowledge`, whereas fine-tuning is expensive, slow to update, and still cannot guarantee exact citations or tenant isolation.',
-          id: 'SOP rumah sakit, tarif, dan syarat BPJS sering berubah. Dengan RAG, memperbarui jawaban cukup mengedit dan mem-publish ulang dokumen Markdown di `/master/ai-knowledge`, sedangkan fine-tuning mahal, lambat diperbarui, dan tetap tidak menjamin sitasi akurat maupun isolasi antar tenant.',
+          en: 'Hospital SOPs, tariffs, and BPJS requirements change frequently. With RAG, you update an answer by editing and republishing a Markdown document in `/master/ai-knowledge`. Fine-tuning is expensive, slow to update, and cannot guarantee exact citations or tenant isolation.',
+          id: 'SOP rumah sakit, tarif, dan syarat BPJS sering berubah. Dengan RAG, tim cukup mengedit dan mem-publish ulang dokumen Markdown di `/master/ai-knowledge`. Fine-tuning mahal, lambat pembaruannya, dan tidak menjamin sitasi akurat maupun isolasi antar tenant.',
         },
       },
       {
@@ -60,8 +60,8 @@ export const simrsChatbotTopics: FocusTopic[] = [
           id: 'Mengapa chatbot tetap bisa berjalan meskipun tidak ada API key LLM atau model Ollama yang terpasang?',
         },
         a: {
-          en: 'By default `llmEnabled` in `m_sysparam` (`AI_ASSISTANT_CONFIG`) is `false`. In this mode, retrieval uses PostgreSQL Full-Text Search (`fn_ai_rag_search`) with trigram typo tolerance and synonyms, and `buildExtractiveAnswer()` returns the top matching chunk directly with a CS fallback footer.',
-          id: 'Secara default `llmEnabled` di `m_sysparam` (`AI_ASSISTANT_CONFIG`) bernilai `false`. Pada mode ini, retrieval memakai PostgreSQL Full-Text Search (`fn_ai_rag_search`) dengan toleransi typo trigram dan sinonim, lalu `buildExtractiveAnswer()` mengembalikan isi chunk terbaik secara langsung beserta catatan ke petugas CS.',
+          en: 'By default `llmEnabled` in `m_sysparam` (`AI_ASSISTANT_CONFIG`) is `false`. Retrieval uses PostgreSQL Full-Text Search (`fn_ai_rag_search`) with trigram typo tolerance and synonyms. Then `buildExtractiveAnswer()` returns the top matching chunk directly with a CS fallback footer.',
+          id: 'Secara default `llmEnabled` di `m_sysparam` (`AI_ASSISTANT_CONFIG`) bernilai `false`. Retrieval memakai PostgreSQL Full-Text Search (`fn_ai_rag_search`) dengan toleransi typo trigram dan sinonim. Lalu `buildExtractiveAnswer()` mengembalikan isi chunk terbaik beserta catatan ke petugas CS.',
         },
       },
     ],
@@ -142,8 +142,8 @@ CREATE INDEX IF NOT EXISTS "m_ai_knowledge_chunk_SEARCH_TSV_idx"
           id: 'Apa perbedaan chunking dan indexing di sistem ini?',
         },
         a: {
-          en: 'Chunking (`chunkMarkdown`) breaks a long SOP into ~800-character pieces with overlap and heading prefixes so each piece represents one clear sub-topic. Indexing saves those pieces into `m_ai_knowledge_chunk` and builds the HNSW vector index (`EMBEDDING`), GIN full-text index (`SEARCH_TSV`), and trigram vocabulary (`mv_ai_rag_vocab`) so queries run in milliseconds.',
-          id: 'Chunking (`chunkMarkdown`) memecah SOP panjang menjadi potongan ~800 karakter dengan overlap dan awalan heading agar tiap potongan fokus pada satu subtopik. Indexing menyimpan potongan itu ke `m_ai_knowledge_chunk` dan membangun index vektor HNSW (`EMBEDDING`), index full-text GIN (`SEARCH_TSV`), serta kosakata trigram (`mv_ai_rag_vocab`) agar pencarian berjalan dalam hitungan milidetik.',
+          en: 'Chunking (`chunkMarkdown`) breaks a long SOP into ~800-character pieces with overlap and heading prefixes so each piece represents one clear sub-topic. Indexing saves those pieces into `m_ai_knowledge_chunk`. It builds the HNSW vector index (`EMBEDDING`), GIN full-text index (`SEARCH_TSV`), and trigram vocabulary (`mv_ai_rag_vocab`) for millisecond queries.',
+          id: 'Chunking (`chunkMarkdown`) memecah SOP panjang menjadi potongan ~800 karakter dengan overlap dan awalan heading agar tiap potongan fokus pada satu subtopik. Indexing menyimpan potongan itu ke `m_ai_knowledge_chunk`. Proses ini membangun index vektor HNSW (`EMBEDDING`), GIN (`SEARCH_TSV`), dan trigram (`mv_ai_rag_vocab`) agar pencarian cepat.',
         },
       },
       {
@@ -295,10 +295,10 @@ if (!chunks.length || chunks[0].skor < minScore) return NO_ANSWER_REPLY;`,
       {
         q: {
           en: 'What orchestration tool does the SIMRS Chatbot use, and why not LangChain or FastAPI?',
-          id: 'Tools orchestration apa yang dipakai Chatbot SIMRS ini, dan mengapa bukan LangChain atau FastAPI?',
+          id: 'Tools orchestration apa yang Chatbot SIMRS ini pakai, dan mengapa bukan LangChain atau FastAPI?',
         },
         a: {
-          en: 'It uses a custom TypeScript orchestrator (`AiAssistantService.resolveAnswer`) inside NestJS, calling PostgreSQL via Prisma and LLM/embedding endpoints via plain `fetch` (`LlmService`). Because the hospital already runs NestJS + PostgreSQL, a custom orchestrator avoids extra services and gives deterministic control over medical guardrails. A Python/FastAPI service would only be added if we later need local rerankers (`bge-reranker`), heavy PDF OCR, or PyTorch ML models.',
+          en: 'It uses a custom TypeScript orchestrator (`AiAssistantService.resolveAnswer`) inside NestJS, calling PostgreSQL via Prisma and LLM/embedding endpoints via plain `fetch` (`LlmService`). Because the hospital already runs NestJS + PostgreSQL, a custom orchestrator avoids extra services and gives deterministic control over medical guardrails. We would add a Python/FastAPI service only if we later need local rerankers (`bge-reranker`), heavy PDF OCR, or PyTorch ML models.',
           id: 'Sistem memakai orkestrator TypeScript custom (`AiAssistantService.resolveAnswer`) di dalam NestJS, mengakses PostgreSQL lewat Prisma dan memanggil endpoint LLM/embedding lewat `fetch` biasa (`LlmService`). Karena SIMRS sudah berjalan di NestJS + PostgreSQL, orkestrator custom menghindari service tambahan dan memberi kendali deterministik atas guardrail medis. Service Python/FastAPI baru diperlukan nanti jika butuh reranker lokal (`bge-reranker`), OCR PDF berat, atau model ML PyTorch.',
         },
       },
@@ -349,8 +349,8 @@ Aturan:
           id: 'Jika pasien menanyakan `noRegistrasi` miliknya di tabel pendaftaran, apakah sistem mencarinya lewat `pgvector`?',
         },
         a: {
-          en: 'No. Exact codes like `noRegistrasi` and `noRM` are handled before RAG by `AiDomainService.tryHandle()` using exact SQL/Prisma queries, and for `PASIEN` audience they are locked to the authenticated `verifiedNoRm` so patients cannot view other patients’ records.',
-          id: 'Tidak. Kode eksak seperti `noRegistrasi` dan `noRM` ditangani sebelum RAG oleh `AiDomainService.tryHandle()` menggunakan query SQL/Prisma eksak, dan untuk audiens `PASIEN` dikunci ke `verifiedNoRm` dari sesi login agar pasien tidak bisa melihat data pasien lain.',
+          en: 'No. `AiDomainService.tryHandle()` handles exact codes like `noRegistrasi` and `noRM` before RAG using exact SQL/Prisma queries. For `PASIEN` audience, it locks queries to the authenticated `verifiedNoRm` so patients cannot view other patients’ records.',
+          id: 'Tidak. `AiDomainService.tryHandle()` menangani kode eksak seperti `noRegistrasi` dan `noRM` sebelum RAG dengan query SQL/Prisma eksak. Untuk audiens `PASIEN`, sistem mengunci query ke `verifiedNoRm` dari sesi login agar pasien tidak melihat data orang lain.',
         },
       },
       {
@@ -359,8 +359,8 @@ Aturan:
           id: 'Mengapa `isEmergency` hanya aktif untuk `PASIEN` dan tidak untuk `INTERNAL`?',
         },
         a: {
-          en: 'Internal clinical staff legitimately search SOPs containing terms like "kejang" or "perdarahan", whereas a patient typing those symptoms needs immediate IGD / 119 instructions without waiting for an LLM.',
-          id: 'Staf klinis internal wajar mencari SOP yang memuat istilah seperti "kejang" atau "perdarahan", sedangkan pasien yang mengetik gejala tersebut harus langsung diarahkan ke IGD / 119 tanpa menunggu LLM.',
+          en: 'Internal clinical staff search SOPs that contain terms like "kejang" or "perdarahan". A patient typing those symptoms needs immediate IGD / 119 instructions without waiting for an LLM.',
+          id: 'Staf klinis internal mencari SOP yang memuat istilah seperti "kejang" atau "perdarahan". Pasien yang mengetik gejala tersebut butuh arahan langsung ke IGD / 119 tanpa menunggu LLM.',
         },
       },
     ],
@@ -394,8 +394,8 @@ Aturan:
           id: 'Apa yang terjadi di SPA ketika bot mengalihkan percakapan ke petugas CS (`HANDOFF`)?',
         },
         a: {
-          en: 'When the API response returns `handoff: true`, the SPA switches the conversation state to `HANDOFF` and polls the conversation endpoint (`fetchOwnConversation` / `fetchChat`) so replies written by human CS staff in the AI Inbox appear in the user’s chat window.',
-          id: 'Ketika respons API mengembalikan `handoff: true`, SPA mengubah state percakapan menjadi `HANDOFF` dan melakukan polling ke endpoint percakapan (`fetchOwnConversation` / `fetchChat`) agar balasan dari petugas CS di AI Inbox muncul di layar chat user.',
+          en: 'When the API returns `handoff: true`, the SPA switches the conversation state to `HANDOFF`. It polls `fetchOwnConversation` or `fetchChat` so replies from human CS staff in AI Inbox appear in the chat window.',
+          id: 'Ketika API mengembalikan `handoff: true`, SPA mengubah state percakapan menjadi `HANDOFF`. SPA memanggil endpoint percakapan (`fetchOwnConversation` / `fetchChat`) secara berkala agar balasan petugas CS muncul di layar chat.',
         },
       },
     ],

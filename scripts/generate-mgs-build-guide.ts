@@ -79,7 +79,7 @@ const steps: Step[] = [
     check: bi('In a new terminal `node -v` prints v24.x, `npm -v` prints 11.x and `git --version` works.', 'Di terminal baru `node -v` menampilkan v24.x, `npm -v` menampilkan 11.x, dan `git --version` berjalan.'),
     question: {
       q: bi('Why SQLite instead of PostgreSQL for this project?', 'Kenapa SQLite, bukan PostgreSQL, untuk proyek ini?'),
-      a: bi('It is a file, so there is no server to install or start: `npm ci` and one migrate command make it run anywhere, which matters in a 90-minute test. Prisma keeps the code portable to Postgres later.', 'SQLite berupa file, jadi tidak ada server yang perlu dipasang atau dijalankan: `npm ci` dan satu perintah migrate sudah cukup untuk jalan di mana saja, dan itu penting di tes 90 menit. Prisma menjaga kodenya tetap bisa dipindah ke Postgres nanti.'),
+      a: bi('It is a file, so you install or start no server. `npm ci` and one migrate command run it anywhere, which matters in a 90-minute test. Prisma keeps the code portable to Postgres later.', 'SQLite berupa file, jadi kamu tidak memasang atau menjalankan server. `npm ci` dan satu perintah migrate menjalankannya di mana saja. Hal itu penting di tes 90 menit, dan Prisma menjaga kodenya tetap bisa pindah ke Postgres nanti.'),
     },
   },
   {
@@ -107,7 +107,7 @@ const steps: Step[] = [
     check: bi('`git status` is clean and `git log` shows your first commit.', '`git status` bersih dan `git log` menampilkan commit pertamamu.'),
     question: {
       q: bi('Why is .gitignore committed before any code?', 'Kenapa .gitignore di-commit sebelum kode apa pun?'),
-      a: bi('Because a file that was committed once stays in history even after deletion. Ignoring .env and *.db from the first commit means a secret or a local database can never slip in.', 'Karena file yang pernah ter-commit tetap ada di history walaupun sudah dihapus. Mengabaikan .env dan *.db sejak commit pertama berarti secret atau database lokal tidak akan pernah ikut masuk.'),
+      a: bi('Git keeps a committed file in history even after you delete it. Ignoring .env and *.db from the first commit means a secret or a local database can never slip in.', 'Git tetap menyimpan file yang pernah ter-commit di history walaupun kamu sudah menghapusnya. Mengabaikan .env dan *.db sejak commit pertama berarti secret atau database lokal tidak akan pernah ikut masuk.'),
     },
   },
   {
@@ -137,7 +137,7 @@ const steps: Step[] = [
     ],
     check: bi('`npm run lint` and `npm run format:check` pass.', '`npm run lint` dan `npm run format:check` lulus.'),
     question: {
-      q: bi('What does noUncheckedIndexedAccess change?', 'Apa yang diubah oleh noUncheckedIndexedAccess?'),
+      q: bi('What does noUncheckedIndexedAccess change?', 'Apa efek flag noUncheckedIndexedAccess?'),
       a: bi('Indexing an array or record gives T | undefined, so code must handle "missing", for example the first element of an empty list. Without it, TypeScript assumes the element exists.', 'Mengakses array atau record dengan index menghasilkan T | undefined, jadi kode harus menangani "tidak ada", misalnya elemen pertama dari list kosong. Tanpa flag ini, TypeScript menganggap elemennya selalu ada.'),
     },
   },
@@ -224,7 +224,7 @@ const steps: Step[] = [
     check: bi('`npx jest --runInBand part2-api/test/env.spec.ts` is green.', '`npx jest --runInBand part2-api/test/env.spec.ts` hijau.'),
     question: {
       q: bi('Why does env.ts import reflect-metadata itself?', 'Kenapa env.ts meng-import reflect-metadata sendiri?'),
-      a: bi('It runs before Nest is loaded, and class-transformer decorators need the metadata API. Without the import, the first decorator throws.', 'File ini berjalan sebelum Nest dimuat, dan decorator class-transformer butuh API metadata. Tanpa import itu, decorator pertama akan error.'),
+      a: bi('It runs before Nest loads, and class-transformer decorators need the metadata API. Without the import, the first decorator throws.', 'File ini berjalan sebelum Nest dimuat, dan decorator class-transformer butuh API metadata. Tanpa import itu, decorator pertama akan error.'),
     },
   },
   {
@@ -241,7 +241,7 @@ const steps: Step[] = [
     ],
     check: bi('The filter spec is green: 400 keeps its message, an unknown error becomes a generic 500 and the detail is logged.', 'Spec filter hijau: 400 mempertahankan pesannya, error tak dikenal menjadi 500 generik dan detailnya dicatat di log.'),
     question: {
-      q: bi('Why never send err.stack to the client?', 'Kenapa err.stack tidak boleh dikirim ke klien?'),
+      q: bi('Why never send err.stack to the client?', 'Kenapa API tidak boleh mengirim err.stack ke klien?'),
       a: bi('It reveals file paths, library versions and sometimes query text, which help an attacker. Log it and return a generic message.', 'Stack membocorkan path file, versi library, dan kadang teks query, yang membantu penyerang. Catat di log dan kembalikan pesan generik.'),
     },
   },
@@ -290,7 +290,7 @@ const steps: Step[] = [
     check: bi('Tests are green, and `npm run db:setup` twice leaves the same counts (2 users, 4 tickets).', 'Test hijau, dan `npm run db:setup` dua kali menghasilkan jumlah yang sama (2 user, 4 ticket).'),
     question: {
       q: bi('What makes the seed idempotent?', 'Apa yang membuat seed idempoten?'),
-      a: bi('Users are upserted on their unique email, and tickets are only created when the table is empty. Running it twice changes nothing.', 'User di-upsert pada email uniknya, dan ticket hanya dibuat saat tabel kosong. Menjalankannya dua kali tidak mengubah apa pun.'),
+      a: bi('The seed upserts users on their unique email, and it creates tickets only when the table is empty. Running it twice changes nothing.', 'Seed meng-upsert user pada email uniknya, dan hanya membuat ticket saat tabel kosong. Menjalankannya dua kali tidak mengubah apa pun.'),
     },
   },
   {
@@ -324,7 +324,7 @@ const steps: Step[] = [
     check: bi('`npm run typecheck` is clean (the next step tests them over HTTP).', '`npm run typecheck` bersih (langkah berikutnya mengujinya lewat HTTP).'),
     question: {
       q: bi('Why trim the title before @Length?', 'Kenapa title di-trim sebelum @Length?'),
-      a: bi('Otherwise "   " (three spaces) passes the 3-character rule. Transform runs before validation, so the rule sees the trimmed value.', 'Kalau tidak, "   " (tiga spasi) lolos aturan 3 karakter. Transform berjalan sebelum validasi, jadi aturannya melihat nilai yang sudah di-trim.'),
+      a: bi('Otherwise "   " (three spaces) passes the 3-character rule. Transform runs before validation, so the rule sees the trimmed value.', 'Jika tidak, "   " (tiga spasi) lolos aturan 3 karakter. Transform berjalan sebelum validasi, jadi aturannya melihat nilai yang sudah di-trim.'),
     },
   },
   {
@@ -394,7 +394,7 @@ const steps: Step[] = [
     check: bi('`npm test` is green (103 Jest tests across 11 suites).', '`npm test` hijau (103 test Jest di 11 suite).'),
     question: {
       q: bi('Which of the four would you add first to a real API, and why?', 'Mana dari keempatnya yang kamu tambahkan pertama di API sungguhan, dan kenapa?'),
-      a: bi('The request id: it costs a few lines and makes every other problem debuggable, because each generic error can be matched to its log entry.', 'Request id: hanya beberapa baris dan membuat setiap masalah lain bisa di-debug, karena setiap error generik bisa dicocokkan dengan entri log-nya.'),
+      a: bi('The request id: it costs a few lines and makes every other problem debuggable, because you can match each generic error to its log entry.', 'Request id: hanya beberapa baris dan membuat setiap masalah lain bisa di-debug, karena setiap error generik bisa cocok dengan entri log-nya.'),
     },
   },
   {

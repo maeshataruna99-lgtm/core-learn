@@ -162,7 +162,7 @@ console.log(searchTickets(db, "' OR 1=1 --").split(':')[0]);`,
   if (count === 0) return 409;
   return 200;
 }`,
-    explanation: 'Read-then-write has a race window: two concurrent requests both read OPEN and both write DONE. Combine the check and write into one conditional update (Prisma updateMany with status in the where clause) so only one wins and the other gets 409.',
+    explanation: 'Read-then-write has a race window: two concurrent requests both read OPEN and write DONE. Combine the check and write into one conditional update with `updateMany` and `status` in `where`. Only one request wins and the second gets 409.',
     source: { repo: 'maeshataruna99-lgtm/core-learn', path: 'practice-mgs/api/src/tickets/tickets.service.ts' },
     docsUrl: 'https://www.prisma.io/docs/orm/prisma-client/queries/transactions',
     proof: {

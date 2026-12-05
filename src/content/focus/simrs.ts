@@ -48,15 +48,15 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'Walk me through the architecture and end-to-end flow of SIMRS Rawat Jalan.', id: 'Jelaskan arsitektur dan alur end-to-end SIMRS Rawat Jalan.' },
         a: {
-          en: 'The system runs four Docker services: a React 19 SPA, a Yii2 PHP 8.3 core API, an Express 5 TypeScript support service, and PostgreSQL 16. A visit starts at registration with quota locking and atomic queue numbering, moves through polyclinic queue and doctor clinical documentation (SOAP, ICD-10, procedures, prescriptions, lab orders), branches into pharmacy dispensing and external lab result delivery, and closes at cashier billing with Valid/Unvalid locking and idempotent payment. Verification is backed by 250 automated tests (134 PHPUnit, 38 Node Vitest, 78 React Vitest), 45 Newman E2E assertions, and 3 concurrency stress scripts.',
-          id: 'Sistem menjalankan empat layanan Docker: SPA React 19, core API Yii2 PHP 8.3, service pendukung Express 5 TypeScript, dan PostgreSQL 16. Kunjungan dimulai dari pendaftaran dengan penguncian kuota dan penomoran antrean atomik, lanjut ke antrean poli dan pencatatan klinis dokter (SOAP, ICD-10, tindakan, resep, order lab), bercabang ke penyerahan farmasi dan pengiriman hasil lab eksternal, lalu ditutup di billing kasir dengan kunci Valid/Unvalid dan pembayaran idempoten. Pembuktian didukung 250 test otomatis (134 PHPUnit, 38 Node Vitest, 78 React Vitest), 45 asersi E2E Newman, dan 3 skrip uji konkurensi.',
+          en: 'The system runs four Docker services: a React 19 SPA, a Yii2 PHP 8.3 core API, an Express 5 TypeScript support service, and PostgreSQL 16. A visit starts at registration with quota locking and atomic queue numbering. It moves through polyclinic queue and doctor notes (SOAP, ICD-10, procedures, prescriptions, lab orders). Then it branches into pharmacy dispensing and external lab delivery, and closes at cashier billing with Valid/Unvalid locking and idempotent payment. 250 automated tests (134 PHPUnit, 38 Node Vitest, 78 React Vitest), 45 Newman E2E assertions, and 3 concurrency scripts verify it.',
+          id: 'Sistem menjalankan empat layanan Docker: SPA React 19, core API Yii2 PHP 8.3, service Express 5 TypeScript, dan PostgreSQL 16. Kunjungan mulai dari pendaftaran dengan kunci kuota dan nomor antrean atomik. Alurnya lanjut ke poli dan catatan dokter (SOAP, ICD-10, tindakan, resep, order lab). Lalu masuk ke farmasi dan lab eksternal, lalu tutup di kasir dengan kunci Valid/Unvalid dan bayar idempoten. 250 test otomatis (134 PHPUnit, 38 Node Vitest, 78 React Vitest), 45 asersi Newman, dan 3 skrip konkurensi membuktikannya.',
         },
       },
       {
         q: { en: 'Why enforce constraints in PostgreSQL when the Yii2 services already validate every request?', id: 'Kenapa tetap memasang constraint di PostgreSQL padahal service Yii2 sudah memvalidasi setiap request?' },
         a: {
-          en: 'Application-level checks alone have race windows under concurrent requests and can be bypassed by bugs, scripts, or future services. PostgreSQL acts as the last line of defense: partial unique indexes stop duplicate active visits and duplicate active invoice items, `CHECK (stok >= 0)` makes negative drug stock impossible, `CHECK (total_bayar <= total)` blocks overpayment, and `simrs_readonly` guarantees Node analytics cannot mutate business tables.',
-          id: 'Validasi di lapisan aplikasi saja punya celah race condition saat request paralel dan bisa terlewati oleh bug, skrip, atau layanan baru. PostgreSQL menjadi pertahanan terakhir: partial unique index mencegah kunjungan aktif ganda dan item invoice aktif ganda, `CHECK (stok >= 0)` membuat stok obat minus mustahil terjadi, `CHECK (total_bayar <= total)` memblokir overpayment, dan `simrs_readonly` menjamin analitik Node tidak bisa mengubah tabel bisnis.',
+          en: 'Application-level checks alone have race windows under concurrent requests. Bugs, scripts, or future services can also bypass them. PostgreSQL acts as the last line of defense: partial unique indexes stop duplicate active visits and active invoice items. `CHECK (stok >= 0)` blocks negative drug stock, `CHECK (total_bayar <= total)` blocks overpayment, and `simrs_readonly` prevents Node analytics from mutating business tables.',
+          id: 'Validasi aplikasi saja punya celah race condition saat request paralel, dan bug atau layanan baru bisa melewatinya. PostgreSQL menjadi pertahanan terakhir: partial unique index mencegah kunjungan aktif ganda dan item invoice aktif ganda. `CHECK (stok >= 0)` memblokir stok minus, `CHECK (total_bayar <= total)` memblokir overpayment, dan `simrs_readonly` mencegah Node mengubah tabel bisnis.',
         },
       },
     ],
@@ -101,15 +101,15 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'How do you prevent business logic duplication between Yii2 and Node.js?', id: 'Bagaimana mencegah duplikasi business logic antara Yii2 dan Node.js?' },
         a: {
-          en: 'Three rules enforce it. First, any mutation of clinical, stock, or billing state lives strictly in `backend-yii`: for instance, `OrderLabService::hitungFlag()` computes abnormal flags in Yii, while Node only validates the incoming webhook with Zod and forwards it over HTTP. Second, Node dashboard queries sum already-computed snapshot columns (`t_pembayaran.jumlah`, `t_invoice.total`, `t_invoice_item.subtotal WHERE is_void = false`) instead of recalculating tariffs. Third, `readDb()` connects with PostgreSQL role `simrs_readonly` (`SELECT` only), making accidental writes structurally impossible.',
-          id: 'Tiga aturan menegakkannya. Pertama, setiap mutasi state klinis, stok, atau billing hanya ada di `backend-yii`: misalnya `OrderLabService::hitungFlag()` menghitung flag abnormal di Yii, sedangkan Node hanya memvalidasi webhook masuk dengan Zod lalu meneruskannya lewat HTTP. Kedua, query dashboard Node hanya menjumlahkan kolom snapshot yang sudah dihitung (`t_pembayaran.jumlah`, `t_invoice.total`, `t_invoice_item.subtotal WHERE is_void = false`) alih-alih menghitung ulang tarif. Ketiga, `readDb()` memakai role PostgreSQL `simrs_readonly` (khusus `SELECT`), sehingga penulisan tidak sengaja mustahil secara struktural.',
+          en: 'Three rules enforce it. First, any mutation of clinical, stock, or billing state lives strictly in `backend-yii`. For example, `OrderLabService::hitungFlag()` computes abnormal flags in Yii, while Node validates the webhook with Zod and forwards it. Second, Node dashboard queries sum already-computed snapshot columns (`t_pembayaran.jumlah`, `t_invoice.total`, `t_invoice_item.subtotal WHERE is_void = false`) instead of recalculating tariffs. Third, `readDb()` connects with PostgreSQL role `simrs_readonly` (`SELECT` only), making accidental writes structurally impossible.',
+          id: 'Tiga aturan menegakkannya. Pertama, setiap mutasi state klinis, stok, atau billing hanya ada di `backend-yii`. Misalnya `OrderLabService::hitungFlag()` menghitung flag abnormal di Yii, sedangkan Node memvalidasi webhook dengan Zod lalu meneruskannya. Kedua, query dashboard Node hanya menjumlahkan kolom snapshot yang sudah dihitung (`t_pembayaran.jumlah`, `t_invoice.total`, `t_invoice_item.subtotal WHERE is_void = false`) alih-alih menghitung ulang tarif. Ketiga, `readDb()` memakai role PostgreSQL `simrs_readonly` (khusus `SELECT`), sehingga penulisan tidak sengaja mustahil secara struktural.',
         },
       },
       {
-        q: { en: 'When a new feature is requested, how do you decide whether it belongs in Yii2 or Node.js?', id: 'Saat ada fitur baru, bagaimana memutuskan apakah masuk ke Yii2 atau Node.js?' },
+        q: { en: 'When the team requests a new feature, how do you decide whether it belongs in Yii2 or Node.js?', id: 'Saat ada fitur baru, bagaimana memutuskan apakah masuk ke Yii2 atau Node.js?' },
         a: {
-          en: 'If the feature creates or mutates business entities, requires cross-table ACID transactions, generates document numbers, changes clinical status, or writes audit logs, it goes to `backend-yii`. If it is an asynchronous external integration needing webhook buffering/outbox retries, or a read-only analytical/reporting aggregation over indexed tables, it goes to `service-node`.',
-          id: 'Bila fitur membuat atau mengubah entitas bisnis, butuh transaksi ACID lintas tabel, menerbitkan nomor dokumen, mengubah status klinis, atau mencatat audit log, maka masuk ke `backend-yii`. Bila berupa integrasi eksternal asinkron yang butuh buffer webhook/retry outbox, atau agregasi analitik/pelaporan read-only di atas tabel terindeks, maka masuk ke `service-node`.',
+          en: 'Features that create or mutate business entities, need cross-table ACID transactions, generate document numbers, change clinical status, or log audits go to `backend-yii`. Asynchronous external integrations needing webhook buffering/outbox retries, or read-only analytical/reporting aggregations over indexed tables, go to `service-node`.',
+          id: 'Fitur yang membuat atau mengubah entitas bisnis, butuh transaksi ACID, menerbitkan nomor dokumen, mengubah status klinis, atau mencatat audit masuk ke `backend-yii`. Integrasi eksternal asinkron yang butuh buffer webhook/retry outbox, atau agregasi analitik/pelaporan read-only di atas tabel terindeks, masuk ke `service-node`.',
         },
       },
     ],
@@ -153,7 +153,7 @@ export const simrsTopics: FocusTopic[] = [
     ],
     questions: [
       {
-        q: { en: 'If an admin revokes billing access from a role, how fast does it take effect?', id: 'Kalau admin mencabut akses billing dari sebuah role, seberapa cepat efeknya berlaku?' },
+        q: { en: 'If an admin revokes billing access from a role, how fast does it take effect?', id: 'Jika admin mencabut akses billing dari sebuah role, seberapa cepat efeknya berlaku?' },
         a: {
           en: 'Immediately on the next API call, even while the user still holds a valid JWT. The JWT carries user and role identity, not a frozen snapshot of permissions: both Yii `AccessFilter` and Node `auth.ts` check `m_role_access` live in PostgreSQL. On the UI side, `PermissionGuard` is a UX convenience, never the security boundary.',
           id: 'Langsung pada panggilan API berikutnya, bahkan saat pengguna masih memegang JWT yang valid. JWT membawa identitas user dan role, bukan snapshot izin yang beku: baik `AccessFilter` Yii maupun `auth.ts` Node memeriksa `m_role_access` secara langsung di PostgreSQL. Di sisi UI, `PermissionGuard` hanyalah kenyamanan UX, bukan batas keamanan.',
@@ -207,8 +207,8 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'Why use a partial unique index instead of a regular unique constraint on `(pasien_id, poli_id, tgl_kunjungan)`?', id: 'Kenapa memakai partial unique index bukan unique constraint biasa pada `(pasien_id, poli_id, tgl_kunjungan)`?' },
         a: {
-          en: 'A regular unique constraint would prevent a patient from re-registering to the same clinic on the same day if their earlier visit was cancelled due to a typo or schedule change. Adding `WHERE status <> \'batal\'` enforces at most one active visit per patient, polyclinic, and day while still permitting re-registration after cancellation, verified by `PendaftaranServiceTest`.',
-          id: 'Unique constraint biasa akan melarang pasien mendaftar ulang ke poli yang sama di hari yang sama bila kunjungan sebelumnya dibatalkan karena salah input atau ganti jadwal. Menambahkan `WHERE status <> \'batal\'` menegakkan maksimal satu kunjungan aktif per pasien, poli, dan hari sambil tetap mengizinkan daftar ulang setelah batal, yang teruji di `PendaftaranServiceTest`.',
+          en: 'A regular unique constraint prevents a patient from re-registering to the same clinic on the same day after cancelling a visit due to a typo. Adding `WHERE status <> \'batal\'` enforces at most one active visit per patient, polyclinic, and day while still permitting re-registration after cancellation, verified by `PendaftaranServiceTest`.',
+          id: 'Unique constraint biasa melarang pasien mendaftar ulang ke poli yang sama di hari yang sama bila kunjungan sebelumnya batal karena salah input. Menambahkan `WHERE status <> \'batal\'` menegakkan maksimal satu kunjungan aktif per pasien, poli, dan hari sambil tetap mengizinkan daftar ulang setelah batal, yang teruji di `PendaftaranServiceTest`.',
         },
       },
       {
@@ -260,15 +260,15 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'Why snapshot tariffs on `t_tindakan`, `t_resep_detail`, and `t_order_lab_detail` instead of joining master tables?', id: 'Kenapa menyimpan snapshot tarif di `t_tindakan`, `t_resep_detail`, dan `t_order_lab_detail` alih-alih join ke tabel master?' },
         a: {
-          en: 'Because master prices are mutable while billed visits are immutable financial history. Snapshotting the unit price at transaction time ensures invoices, printed receipts, and Node dashboard revenue queries always reflect what the patient was actually charged on that date, even after master tariff updates.',
-          id: 'Karena harga master bisa berubah sedangkan kunjungan yang ditagih adalah riwayat keuangan yang tidak boleh berubah. Menyimpan snapshot harga satuan saat transaksi memastikan invoice, bukti bayar tercetak, dan query pendapatan dashboard Node selalu mencerminkan biaya sebenarnya pada tanggal tersebut, meski tarif master diperbarui kemudian.',
+          en: 'Because master prices are mutable while billed visits are immutable financial history. Snapshotting the unit price keeps invoices, printed receipts, and Node revenue queries accurate to that date, even after master tariff updates.',
+          id: 'Karena harga master bisa berubah sedangkan kunjungan yang ditagih adalah riwayat keuangan yang tetap. Menyimpan snapshot harga satuan menjaga invoice, bukti bayar, dan query pendapatan Node tetap sesuai biaya pada tanggal tersebut.',
         },
       },
       {
         q: { en: 'What prevents a doctor from adding new orders after the cashier has finalized billing?', id: 'Apa yang mencegah dokter menambah order baru setelah kasir memfinalkan tagihan?' },
         a: {
-          en: 'Creating an invoice marks `t_kunjungan.is_valid = true`. Every clinical write service checks `ValidasiKunjunganService` and rejects mutations with `409 Conflict` while valid. If an extra procedure or drug is genuinely needed before full payment, the cashier must explicitly click Unvalid; once paid (`lunas`), the visit becomes permanently `selesai` and cannot be unlocked.',
-          id: 'Membuat invoice menandai `t_kunjungan.is_valid = true`. Setiap service penulisan klinis memeriksa `ValidasiKunjunganService` dan menolak mutasi dengan `409 Conflict` selama valid. Bila tindakan atau obat tambahan memang diperlukan sebelum lunas, kasir harus menekan Unvalid secara eksplisit; begitu `lunas`, kunjungan menjadi `selesai` permanen dan tidak bisa dibuka lagi.',
+          en: 'Creating an invoice marks `t_kunjungan.is_valid = true`. Every clinical write service checks `ValidasiKunjunganService` and rejects mutations with `409 Conflict` while valid. Before full payment, the cashier can click Unvalid if the visit needs an extra item. Once paid (`lunas`), the visit becomes `selesai` permanently.',
+          id: 'Membuat invoice menandai `t_kunjungan.is_valid = true`. Setiap service penulisan klinis memeriksa `ValidasiKunjunganService` dan menolak mutasi dengan `409 Conflict` selama valid. Sebelum lunas, kasir perlu menekan Unvalid bila ada tambahan. Begitu `lunas`, kunjungan menjadi `selesai` secara permanen.',
         },
       },
     ],
@@ -317,15 +317,15 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'How do you prevent deadlocks when two pharmacists dispense multi-drug prescriptions concurrently?', id: 'Bagaimana mencegah deadlock saat dua apoteker menyerahkan resep multi-obat secara bersamaan?' },
         a: {
-          en: 'Consistent lock ordering across the entire transaction. First `kunciDenganKunjungan()` locks `t_kunjungan` then `t_resep` (matching `AntreanService::ubahStatus()` so visit cancellation and dispensing cannot deadlock each other). Then `t_resep_detail` is queried with `orderBy([\'obat_id\' => SORT_ASC])`, so every transaction acquires row locks on `m_obat` in strictly ascending primary-key order.',
-          id: 'Urutan lock yang konsisten di seluruh transaksi. Pertama `kunciDenganKunjungan()` mengunci `t_kunjungan` lalu `t_resep` (sama seperti `AntreanService::ubahStatus()` agar pembatalan kunjungan dan penyerahan tidak saling deadlock). Lalu `t_resep_detail` diambil dengan `orderBy([\'obat_id\' => SORT_ASC])`, sehingga tiap transaksi selalu mengambil row lock pada `m_obat` dalam urutan primary key menaik.',
+          en: 'Consistent lock ordering across the entire transaction. First `kunciDenganKunjungan()` locks `t_kunjungan` then `t_resep` (matching `AntreanService::ubahStatus()` so visit cancellation and dispensing cannot deadlock each other). Then it queries `t_resep_detail` with `orderBy([\'obat_id\' => SORT_ASC])`, so every transaction acquires row locks on `m_obat` in strictly ascending primary-key order.',
+          id: 'Urutan lock yang konsisten di seluruh transaksi. Pertama `kunciDenganKunjungan()` mengunci `t_kunjungan` lalu `t_resep` (sama seperti `AntreanService::ubahStatus()` agar pembatalan kunjungan dan penyerahan tidak saling deadlock). Lalu sistem membaca `t_resep_detail` dengan `orderBy([\'obat_id\' => SORT_ASC])`, sehingga tiap transaksi selalu mengambil row lock pada `m_obat` dalam urutan primary key menaik.',
         },
       },
       {
         q: { en: 'Why subtract stock on `serahkan` instead of when the doctor writes the prescription?', id: 'Kenapa stok dikurangi saat `serahkan`, bukan saat dokter menulis resep?' },
         a: {
-          en: 'A doctor may revise or cancel a prescription before the patient picks up medicine at the pharmacy, or the patient may buy externally. Deducting only on physical dispensing (`serahkan`) keeps physical shelf counts aligned with `m_obat.stok`, while `t_stok_mutasi` records the exact before/after audit trail for both dispensing and manual stock adjustments.',
-          id: 'Dokter bisa merevisi atau membatalkan resep sebelum pasien mengambil obat di farmasi, atau pasien bisa menebus di luar. Mengurangi stok hanya saat penyerahan fisik (`serahkan`) menjaga stok rak fisik selaras dengan `m_obat.stok`, sementara `t_stok_mutasi` mencatat jejak audit sebelum/sesudah untuk penyerahan maupun penyesuaian stok manual.',
+          en: 'A doctor may revise or cancel a prescription before the patient picks up medicine at the pharmacy, or the patient may buy externally. Deducting only on physical dispensing (`serahkan`) keeps shelf counts aligned with `m_obat.stok`. `t_stok_mutasi` records the before/after audit trail for dispensing and manual adjustments.',
+          id: 'Dokter bisa merevisi atau membatalkan resep sebelum pasien mengambil obat di farmasi, atau pasien bisa menebus di luar. Mengurangi stok hanya saat penyerahan fisik (`serahkan`) menjaga stok rak fisik selaras dengan `m_obat.stok`. `t_stok_mutasi` mencatat jejak audit sebelum/sesudah untuk penyerahan maupun penyesuaian manual.',
         },
       },
     ],
@@ -376,14 +376,14 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'Why re-check `idempotency_key` inside the transaction AFTER `SELECT ... FOR UPDATE` on `t_invoice`?', id: 'Kenapa mengecek ulang `idempotency_key` di dalam transaksi SETELAH `SELECT ... FOR UPDATE` pada `t_invoice`?' },
         a: {
-          en: 'When 5 parallel requests arrive with the same `Idempotency-Key`, all 5 pass any pre-lock check before the winner inserts its row. Serializing on the `t_invoice` row lock means the 4 waiting requests wake up right after the winner commits, immediately see the committed `idempotency_key`, roll back cleanly, and return the winner\'s payment with HTTP `200` instead of crashing or double-charging.',
-          id: 'Saat 5 request paralel masuk dengan `Idempotency-Key` yang sama, kelimanya lolos pengecekan pra-lock sebelum pemenang menyisipkan barisnya. Penyerialan lewat row lock `t_invoice` membuat 4 request yang menunggu bangun tepat setelah pemenang commit, langsung melihat `idempotency_key` yang sudah tersimpan, rollback dengan bersih, dan mengembalikan pembayaran pemenang dengan HTTP `200` tanpa error atau penagihan ganda.',
+          en: 'When 5 parallel requests arrive with the same `Idempotency-Key`, all 5 pass any pre-lock check before the winner inserts its row. Serializing on the `t_invoice` row lock wakes the 4 waiting requests right after the winner commits. They see the committed `idempotency_key`, roll back cleanly, and return HTTP `200` with the winner\'s payment.',
+          id: 'Saat 5 request paralel masuk dengan `Idempotency-Key` yang sama, kelimanya lolos cek pra-lock sebelum pemenang menyisipkan barisnya. Penyerialan lewat row lock `t_invoice` membangunkan 4 request lain tepat setelah pemenang commit. Keempatnya langsung melihat `idempotency_key` tersimpan, rollback bersih, dan mengembalikan pembayaran pemenang dengan HTTP `200`.',
         },
       },
       {
-        q: { en: 'What happens if a clinical revision reduces the invoice total below what the patient has already paid?', id: 'Apa yang terjadi kalau revisi klinis menurunkan total invoice di bawah jumlah yang sudah dibayar pasien?' },
+        q: { en: 'What happens if a clinical revision reduces the invoice total below what the patient has already paid?', id: 'Apa yang terjadi jika revisi klinis menurunkan total invoice di bawah jumlah yang sudah pasien bayar?' },
         a: {
-          en: '`BillingSyncService::sinkronkan()` detects `totalBaru < total_bayar` inside the transaction, throws `409 Conflict`, and rolls back both the clinical change and invoice sync atomically. If `totalBaru == total_bayar`, the invoice automatically settles to `lunas` and transitions the visit to `selesai`. Both cases are covered in `BillingSyncServiceTest`.',
+          en: '`BillingSyncService::sinkronkan()` detects `totalBaru < total_bayar` inside the transaction, throws `409 Conflict`, and rolls back both the clinical change and invoice sync atomically. If `totalBaru == total_bayar`, the invoice automatically settles to `lunas` and transitions the visit to `selesai`. `BillingSyncServiceTest` covers both cases.',
           id: '`BillingSyncService::sinkronkan()` mendeteksi `totalBaru < total_bayar` di dalam transaksi, melempar `409 Conflict`, dan me-rollback perubahan klinis maupun sinkronisasi invoice secara atomik. Bila `totalBaru == total_bayar`, invoice otomatis berubah menjadi `lunas` dan kunjungan berpindah ke `selesai`. Kedua kasus diuji di `BillingSyncServiceTest`.',
         },
       },
@@ -433,14 +433,14 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'Why does `outbox.worker.ts` commit a 60-second lease on `retry_berikutnya` before calling Yii over HTTP?', id: 'Kenapa `outbox.worker.ts` men-commit lease 60 detik pada `retry_berikutnya` sebelum memanggil Yii lewat HTTP?' },
         a: {
-          en: 'Holding a PostgreSQL transaction open across an external HTTP call exhausts DB connections if Yii is slow or hanging. Instead, the worker locks due rows with `FOR UPDATE SKIP LOCKED`, pushes `retry_berikutnya` forward 60 seconds, commits immediately to release the DB connection, and then performs the HTTP delivery. If the Node process crashes mid-flight, the row becomes due again after 60 seconds.',
+          en: 'Holding a PostgreSQL transaction open across an external HTTP call exhausts DB connections if Yii is slow or hanging. Instead, the worker locks due rows with `FOR UPDATE SKIP LOCKED` and pushes `retry_berikutnya` forward 60 seconds. It commits immediately to release the DB connection, then runs the HTTP delivery. If the Node process crashes mid-flight, the row becomes due again after 60 seconds.',
           id: 'Menahan transaksi PostgreSQL tetap terbuka selama panggilan HTTP eksternal akan menghabiskan koneksi DB bila Yii lambat atau macet. Sebagai gantinya, worker mengunci baris jatuh tempo dengan `FOR UPDATE SKIP LOCKED`, menggeser `retry_berikutnya` maju 60 detik, langsung commit untuk melepas koneksi DB, lalu menjalankan pengiriman HTTP. Bila proses Node crash di tengah jalan, baris otomatis jatuh tempo lagi setelah 60 detik.',
         },
       },
       {
         q: { en: 'What if the external lab sends a 4xx business error (like an invalid `detail_id`) — does it retry in the outbox?', id: 'Bagaimana bila lab eksternal mengirim error bisnis 4xx (seperti `detail_id` tidak valid) — apakah ikut di-retry di outbox?' },
         a: {
-          en: 'No. Only transient transport failures, timeouts, and 5xx server errors belong in the retry queue. Deterministic 4xx validation or conflict errors from Yii are returned directly to the caller because retrying an invalid payload would never succeed.',
+          en: 'No. Only transient transport failures, timeouts, and 5xx server errors belong in the retry queue. Node returns deterministic 4xx validation or conflict errors from Yii directly to the caller because retrying an invalid payload never succeeds.',
           id: 'Tidak. Hanya kegagalan transport sementara, timeout, dan error server 5xx yang masuk antrean retry. Error validasi atau konflik 4xx yang deterministik dari Yii langsung dikembalikan ke pemanggil karena mengulang payload tidak valid tidak akan pernah berhasil.',
         },
       },
@@ -494,8 +494,8 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'Why did Yii list endpoints still take 1.4–3.2 seconds before runtime tuning, and what fixed them?', id: 'Kenapa endpoint daftar Yii sempat memakan 1,4–3,2 detik sebelum tuning runtime, dan apa yang memperbaikinya?' },
         a: {
-          en: 'On Docker bind mounts, PHP was re-parsing vendor/framework files and Yii was querying PostgreSQL `information_schema` on every request to inspect table schemas, while operational lists lacked default date bounds. Enabling OPcache + realpath cache (`php-performance.ini`), Yii `enableSchemaCache`, and `ListQuery.php` (default today\'s date range, max 100 rows/page) dropped p95 across all 5 worklist endpoints to 245–316 ms (`scripts/bench-api.mjs`).',
-          id: 'Di Docker bind mount, PHP mem-parse ulang file vendor/framework dan Yii meng-query `information_schema` PostgreSQL di tiap request untuk membaca skema tabel, sementara daftar operasional belum punya batas tanggal bawaan. Mengaktifkan OPcache + realpath cache (`php-performance.ini`), Yii `enableSchemaCache`, dan `ListQuery.php` (default rentang hari ini, maks 100 baris/halaman) menurunkan p95 di seluruh 5 endpoint worklist menjadi 245–316 ms (`scripts/bench-api.mjs`).',
+          en: 'On Docker bind mounts, PHP re-parsed vendor files and Yii queried `information_schema` on every request, while lists lacked default date bounds. Enabling OPcache + realpath cache (`php-performance.ini`), Yii `enableSchemaCache`, and `ListQuery.php` (today default, max 100 rows) dropped p95 to 245–316 ms (`scripts/bench-api.mjs`).',
+          id: 'Di Docker bind mount, PHP mem-parse ulang file vendor dan Yii meng-query `information_schema` tiap request, sementara daftar tanpa batas tanggal. Mengaktifkan OPcache + realpath cache (`php-performance.ini`), `enableSchemaCache`, dan `ListQuery.php` (default hari ini, maks 100 baris) menurunkan p95 menjadi 245–316 ms (`scripts/bench-api.mjs`).',
         },
       },
     ],
@@ -542,15 +542,15 @@ export const simrsTopics: FocusTopic[] = [
       {
         q: { en: 'How does the built-in help chatbot work without an LLM, and why store structured JSON instead of rendered strings?', id: 'Bagaimana chatbot bantuan bekerja tanpa LLM, dan kenapa menyimpan JSON terstruktur bukan string hasil render?' },
         a: {
-          en: 'It combines a regex intent router (detecting `RM`, `RJ`, `INV`, `RSP`, `LAB` codes and commands like `stok obat ...`), permission-filtered live lookups using `Promise.allSettled` (so partial data still displays if one API fails), and a local knowledge scorer with hospital synonyms and Levenshtein distance 1–2 typo tolerance. Storing serializable message payloads in per-user `sessionStorage` (`simrs.chatbot.v1.<userId>`, capped at 30 messages) lets switching ID ↔ EN re-render the entire chat history in the new language immediately and clears cleanly on logout.',
-          id: 'Ia memadukan router intent regex (mendeteksi kode `RM`, `RJ`, `INV`, `RSP`, `LAB` dan perintah seperti `stok obat ...`), lookup live terfilter izin memakai `Promise.allSettled` (agar data parsial tetap tampil bila satu API gagal), serta pemberi skor basis pengetahuan lokal dengan sinonim rumah sakit dan toleransi typo jarak Levenshtein 1–2. Menyimpan payload pesan serializable di `sessionStorage` per user (`simrs.chatbot.v1.<userId>`, maks 30 pesan) membuat penggantian bahasa ID ↔ EN langsung merender ulang seluruh riwayat chat dalam bahasa baru dan bersih otomatis saat logout.',
+          en: 'It combines a regex intent router (detecting `RM`, `RJ`, `INV`, `RSP`, `LAB` codes and commands like `stok obat ...`) with permission-filtered live lookups via `Promise.allSettled`. It also runs a local knowledge scorer with hospital synonyms and Levenshtein distance 1–2 typo tolerance. Storing serializable payloads in `sessionStorage` (`simrs.chatbot.v1.<userId>`, max 30 messages) lets ID ↔ EN switches re-render chat history immediately.',
+          id: 'Ia memadukan router intent regex (mendeteksi kode `RM`, `RJ`, `INV`, `RSP`, `LAB` dan `stok obat ...`) serta lookup live memakai `Promise.allSettled`. Ia juga memakai pemberi skor lokal dengan sinonim rumah sakit dan toleransi typo Levenshtein 1–2. Menyimpan payload di `sessionStorage` (`simrs.chatbot.v1.<userId>`, maks 30 pesan) membuat ganti bahasa ID ↔ EN langsung merender ulang riwayat chat.',
         },
       },
       {
         q: { en: 'Can the chatbot leak data from a module the logged-in user is not allowed to access?', id: 'Apakah chatbot bisa membocorkan data dari modul yang tidak boleh diakses pengguna yang sedang login?' },
         a: {
-          en: 'No. In the UI, `ChatbotWidget` hides categories and action links when `authStore.can(menu, \'read\')` is false. More importantly, every lookup calls the normal authenticated Yii2 and Node.js endpoints with the user\'s Bearer JWT, so `AccessFilter` and Node `auth.ts` still enforce `403 Forbidden` on the server.',
-          id: 'Tidak. Di UI, `ChatbotWidget` menyembunyikan kategori dan tautan aksi saat `authStore.can(menu, \'read\')` bernilai false. Yang lebih penting, setiap lookup memanggil endpoint terautentikasi Yii2 dan Node.js biasa dengan Bearer JWT pengguna, sehingga `AccessFilter` dan `auth.ts` Node tetap menegakkan `403 Forbidden` di server.',
+          en: 'No. In the UI, `ChatbotWidget` hides categories and action links when `authStore.can(menu, \'read\')` is false. Every lookup also calls the authenticated Yii2 and Node.js endpoints with the user\'s Bearer JWT, so `AccessFilter` and `auth.ts` enforce `403 Forbidden`.',
+          id: 'Tidak. Di UI, `ChatbotWidget` menyembunyikan kategori dan tautan aksi saat `authStore.can(menu, \'read\')` false. Setiap lookup juga memanggil endpoint terautentikasi Yii2 dan Node.js dengan Bearer JWT, sehingga `AccessFilter` dan `auth.ts` menegakkan `403 Forbidden`.',
         },
       },
     ],
@@ -597,7 +597,7 @@ export const simrsTopics: FocusTopic[] = [
         q: { en: 'What would you add before deploying SIMRS Rawat Jalan to a real hospital production environment?', id: 'Apa yang akan ditambahkan sebelum men-deploy SIMRS Rawat Jalan ke lingkungan produksi rumah sakit sungguhan?' },
         a: {
           en: 'First, security hardening: HTTPS/TLS termination, short-lived access tokens with refresh token rotation/revocation, secret management outside `.env`, and rate limiting on login and external webhook endpoints. Second, clinical compliance: SATUSEHAT/BPJS bridging adapters, encrypted backups with point-in-time recovery, and immutable off-box audit log shipping. Third, observability: centralized structured logs, Prometheus/OpenTelemetry metrics on outbox queue depth and DB lock wait times, and horizontal scaling behind a load balancer.',
-          id: 'Pertama, pengerasan keamanan: terminasi HTTPS/TLS, access token berumur pendek dengan rotasi/pencabutan refresh token, manajemen secret di luar `.env`, dan rate limiting di endpoint login serta webhook eksternal. Kedua, kepatuhan klinis: adapter bridging SATUSEHAT/BPJS, backup terenkripsi dengan point-in-time recovery, dan pengiriman audit log immutable ke luar server. Ketiga, observabilitas: log terstruktur terpusat, metrik Prometheus/OpenTelemetry untuk kedalaman antrean outbox dan waktu tunggu lock DB, serta penskalaan horizontal di balik load balancer.',
+          id: 'Pertama, pengerasan keamanan: terminasi HTTPS/TLS, access token berumur pendek dengan rotasi refresh token, secret di luar `.env`, dan rate limiting login serta webhook. Kedua, kepatuhan klinis: adapter bridging SATUSEHAT/BPJS, backup terenkripsi dengan point-in-time recovery, dan pengiriman audit log immutable ke luar server. Ketiga, observabilitas: log terstruktur terpusat, metrik Prometheus/OpenTelemetry untuk kedalaman antrean outbox dan waktu tunggu lock DB, serta penskalaan horizontal di balik load balancer.',
         },
       },
       {

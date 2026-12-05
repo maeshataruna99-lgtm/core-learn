@@ -20,7 +20,7 @@ export const cards: Card[] = [
     ...base, topic: 'foundations', id: 'vue3/foundations/single-file-component', type: 'flashcard', tags: ['sfc'],
     primer: {
       en: 'A Vue component is a reusable piece of screen (a button, a card, a form). It lives in one file ending in .vue that holds its logic, its HTML and its styles together.',
-      id: 'Komponen Vue adalah potongan tampilan yang bisa dipakai ulang (tombol, kartu, form). Ia berada di satu file berakhiran .vue yang menyimpan logika, HTML, dan style sekaligus.',
+      id: 'Komponen Vue adalah potongan tampilan yang bisa kamu pakai ulang (tombol, kartu, form). Ia berada di satu file berakhiran .vue yang menyimpan logika, HTML, dan style sekaligus.',
     },
     front: 'What are the parts of a .vue single-file component?',
     back: '<script setup> for the logic, <template> for the HTML, and an optional <style> for CSS. All three describe one component.',
@@ -36,7 +36,7 @@ export const cards: Card[] = [
     question: 'How do you display a variable named `name` inside a Vue template?',
     options: ['{{ name }}', '${name}', '<name>', '{name}'],
     answerIndex: 0,
-    explanation: '{{ }} is called interpolation. It accepts any single JavaScript expression, such as {{ price * 2 }}, but not statements like if.',
+    explanation: 'Developers call {{ }} interpolation. It accepts any single JavaScript expression, such as {{ price * 2 }}, but not statements like if.',
     docsUrl: `${vue}/guide/essentials/template-syntax.html#text-interpolation`,
   },
   {
@@ -69,7 +69,7 @@ export const cards: Card[] = [
     <li v-for="user in users" :key="user.id">{{ user.name }}</li>
   </ul>
 </template>`,
-    explanation: 'Without a key, Vue reuses elements by position, which causes wrong state and animations when the list is reordered or filtered. Use a stable unique id, not the array index.',
+    explanation: 'Without a key, Vue reuses elements by position, which causes wrong state and animations when you reorder or filter the list. Use a stable unique id, not the array index.',
     docsUrl: `${vue}/guide/essentials/list.html#maintaining-state-with-key`,
   },
   {
@@ -80,7 +80,7 @@ export const cards: Card[] = [
     },
     question: 'What do `:disabled="isLoading"` and `@click="save"` mean?',
     options: [
-      'Bind disabled to the isLoading variable; call save when the element is clicked',
+      'Bind disabled to the isLoading variable; call save when the user clicks the element',
       'Set disabled to the text "isLoading"; run save immediately on page load',
       'Both declare new variables',
       'Both are CSS selectors',
@@ -93,7 +93,7 @@ export const cards: Card[] = [
     ...base, topic: 'foundations', id: 'vue3/foundations/ref-basics', type: 'mcq', tags: ['ref', 'reactivity'],
     primer: {
       en: 'A normal variable change is invisible to Vue. A `ref` is a special box: when you change what is inside, Vue notices and refreshes the screen.',
-      id: 'Perubahan pada variabel biasa tidak terlihat oleh Vue. `ref` adalah kotak khusus: saat isinya diubah, Vue menyadarinya dan menyegarkan tampilan.',
+      id: 'Perubahan pada variabel biasa tidak terlihat oleh Vue. `ref` adalah kotak khusus: saat kamu mengubah isinya, Vue menyadarinya dan menyegarkan tampilan.',
     },
     question: 'How do you read and change a ref named `count` in the <script> part?',
     options: ['count.value and count.value++', 'count and count++', 'count() and count(1)', '$count and $count++'],
@@ -129,7 +129,7 @@ function increment() {
   {
     ...base, topic: 'foundations', id: 'vue3/foundations/props-basics', type: 'flashcard', tags: ['props'],
     primer: {
-      en: 'A component is like a function: you give it inputs. Those inputs are called props, and the parent passes them in as attributes.',
+      en: 'A component is like a function: you give it inputs. Vue calls those inputs props, and the parent passes them in as attributes.',
       id: 'Komponen mirip fungsi: kamu memberinya input. Input itu disebut props, dan parent mengirimkannya sebagai atribut.',
     },
     front: 'What are props and how do you declare them?',
@@ -140,7 +140,7 @@ function increment() {
   {
     ...base, topic: 'foundations', id: 'vue3/foundations/emit-basics', type: 'flashcard', tags: ['emits'],
     primer: {
-      en: 'Props carry data down. When a child needs to tell its parent something happened (a button was clicked), it sends an event up.',
+      en: 'Props carry data down. When a child needs to tell its parent something happened (a user clicked a button), it sends an event up.',
       id: 'Props membawa data ke bawah. Ketika child perlu memberi tahu parent bahwa sesuatu terjadi (tombol diklik), ia mengirim event ke atas.',
     },
     front: 'How does a child component tell its parent that something happened?',

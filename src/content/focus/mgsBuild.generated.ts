@@ -74,8 +74,8 @@ export const mgsBuildTopics: FocusTopic[] = [
       },
       {
         "title": {
-          "en": "package.json (commit 1f7d891): The finished dependency list, for reference: you add them step by step.",
-          "id": "package.json (commit 1f7d891): Daftar dependency akhir, sebagai rujukan: dipasang bertahap per langkah."
+          "en": "package.json (commit 52af8b2): The finished dependency list, for reference: you add them step by step.",
+          "id": "package.json (commit 52af8b2): Daftar dependency akhir, sebagai rujukan: dipasang bertahap per langkah."
         },
         "language": "json",
         "code": "{\n  \"name\": \"core-learn-technical\",\n  \"private\": true,\n  \"version\": \"0.1.0\",\n  \"description\": \"Practice repo for the MGS Backend Developer live-coding test: algorithm, REST API, code review.\",\n  \"license\": \"UNLICENSED\",\n  \"engines\": {\n    \"node\": \">=24\"\n  },\n  \"scripts\": {\n    \"lint\": \"eslint .\",\n    \"format\": \"prettier --write .\",\n    \"format:check\": \"prettier --check .\",\n    \"typecheck\": \"tsc --noEmit -p part1-algorithm && tsc --noEmit -p part2-api && tsc --noEmit -p part3-review\",\n    \"build\": \"tsc -p part2-api/tsconfig.build.json\",\n    \"prestart\": \"npm run build\",\n    \"start\": \"node --env-file-if-exists=.env part2-api/dist/main.js\",\n    \"test\": \"npm run test:algo && npm run test:docs && npm run test:jest\",\n    \"test:algo\": \"node --test \\\"part1-algorithm/test/**/*.test.ts\\\"\",\n    \"test:jest\": \"jest --runInBand\",\n    \"postinstall\": \"prisma generate && prisma generate --schema part3-review/prisma/schema.prisma\",\n    \"db:migrate\": \"prisma migrate dev\",\n    \"db:setup\": \"prisma migrate deploy && prisma db seed\",\n    \"test:docs\": \"node --test scripts/check-cases.test.mjs\"\n  },\n  \"devDependencies\": {\n    \"@eslint/js\": \"^9.39.5\",\n    \"@nestjs/testing\": \"^11.2.12\",\n    \"@types/express\": \"^5.0.6\",\n    \"@types/jest\": \"^29.5.14\",\n    \"@types/node\": \"^24.19.4\",\n    \"@types/supertest\": \"^7.2.1\",\n    \"eslint\": \"^9.39.5\",\n    \"eslint-config-prettier\": \"^10.1.9\",\n    \"globals\": \"^17.14.0\",\n    \"jest\": \"^29.7.0\",\n    \"prettier\": \"^3.10.1\",\n    \"prisma\": \"^6.19.3\",\n    \"supertest\": \"^7.3.2\",\n    \"ts-jest\": \"^29.4.15\",\n    \"ts-node\": \"^10.9.2\",\n    \"typescript\": \"~5.7\",\n    \"typescript-eslint\": \"^8.74.0\"\n  },\n  \"dependencies\": {\n    \"@nestjs/common\": \"^11.2.12\",\n    \"@nestjs/core\": \"^11.2.12\",\n    \"@nestjs/platform-express\": \"^11.2.12\",\n    \"@prisma/client\": \"^6.19.3\",\n    \"class-transformer\": \"^0.5.1\",\n    \"class-validator\": \"^0.15.1\",\n    \"reflect-metadata\": \"^0.2.2\",\n    \"rxjs\": \"^7.8.2\"\n  },\n  \"allowScripts\": {\n    \"@prisma/client@6.19.3\": true,\n    \"@prisma/engines@6.19.3\": true,\n    \"prisma@6.19.3\": true\n  }\n}"
@@ -91,8 +91,8 @@ export const mgsBuildTopics: FocusTopic[] = [
           "id": "Kenapa SQLite, bukan PostgreSQL, untuk proyek ini?"
         },
         "a": {
-          "en": "It is a file, so there is no server to install or start: `npm ci` and one migrate command make it run anywhere, which matters in a 90-minute test. Prisma keeps the code portable to Postgres later.",
-          "id": "SQLite berupa file, jadi tidak ada server yang perlu dipasang atau dijalankan: `npm ci` dan satu perintah migrate sudah cukup untuk jalan di mana saja, dan itu penting di tes 90 menit. Prisma menjaga kodenya tetap bisa dipindah ke Postgres nanti."
+          "en": "It is a file, so you install or start no server. `npm ci` and one migrate command run it anywhere, which matters in a 90-minute test. Prisma keeps the code portable to Postgres later.",
+          "id": "SQLite berupa file, jadi kamu tidak memasang atau menjalankan server. `npm ci` dan satu perintah migrate menjalankannya di mana saja. Hal itu penting di tes 90 menit, dan Prisma menjaga kodenya tetap bisa pindah ke Postgres nanti."
         }
       }
     ]
@@ -174,8 +174,8 @@ export const mgsBuildTopics: FocusTopic[] = [
           "id": "Kenapa .gitignore di-commit sebelum kode apa pun?"
         },
         "a": {
-          "en": "Because a file that was committed once stays in history even after deletion. Ignoring .env and *.db from the first commit means a secret or a local database can never slip in.",
-          "id": "Karena file yang pernah ter-commit tetap ada di history walaupun sudah dihapus. Mengabaikan .env dan *.db sejak commit pertama berarti secret atau database lokal tidak akan pernah ikut masuk."
+          "en": "Git keeps a committed file in history even after you delete it. Ignoring .env and *.db from the first commit means a secret or a local database can never slip in.",
+          "id": "Git tetap menyimpan file yang pernah ter-commit di history walaupun kamu sudah menghapusnya. Mengabaikan .env dan *.db sejak commit pertama berarti secret atau database lokal tidak akan pernah ikut masuk."
         }
       }
     ]
@@ -281,7 +281,7 @@ export const mgsBuildTopics: FocusTopic[] = [
       {
         "q": {
           "en": "What does noUncheckedIndexedAccess change?",
-          "id": "Apa yang diubah oleh noUncheckedIndexedAccess?"
+          "id": "Apa efek flag noUncheckedIndexedAccess?"
         },
         "a": {
           "en": "Indexing an array or record gives T | undefined, so code must handle \"missing\", for example the first element of an empty list. Without it, TypeScript assumes the element exists.",
@@ -655,7 +655,7 @@ export const mgsBuildTopics: FocusTopic[] = [
           "id": "Kenapa env.ts meng-import reflect-metadata sendiri?"
         },
         "a": {
-          "en": "It runs before Nest is loaded, and class-transformer decorators need the metadata API. Without the import, the first decorator throws.",
+          "en": "It runs before Nest loads, and class-transformer decorators need the metadata API. Without the import, the first decorator throws.",
           "id": "File ini berjalan sebelum Nest dimuat, dan decorator class-transformer butuh API metadata. Tanpa import itu, decorator pertama akan error."
         }
       }
@@ -733,7 +733,7 @@ export const mgsBuildTopics: FocusTopic[] = [
       {
         "q": {
           "en": "Why never send err.stack to the client?",
-          "id": "Kenapa err.stack tidak boleh dikirim ke klien?"
+          "id": "Kenapa API tidak boleh mengirim err.stack ke klien?"
         },
         "a": {
           "en": "It reveals file paths, library versions and sometimes query text, which help an attacker. Log it and return a generic message.",
@@ -946,8 +946,8 @@ export const mgsBuildTopics: FocusTopic[] = [
           "id": "Apa yang membuat seed idempoten?"
         },
         "a": {
-          "en": "Users are upserted on their unique email, and tickets are only created when the table is empty. Running it twice changes nothing.",
-          "id": "User di-upsert pada email uniknya, dan ticket hanya dibuat saat tabel kosong. Menjalankannya dua kali tidak mengubah apa pun."
+          "en": "The seed upserts users on their unique email, and it creates tickets only when the table is empty. Running it twice changes nothing.",
+          "id": "Seed meng-upsert user pada email uniknya, dan hanya membuat ticket saat tabel kosong. Menjalankannya dua kali tidak mengubah apa pun."
         }
       }
     ]
@@ -1087,7 +1087,7 @@ export const mgsBuildTopics: FocusTopic[] = [
         },
         "a": {
           "en": "Otherwise \"   \" (three spaces) passes the 3-character rule. Transform runs before validation, so the rule sees the trimmed value.",
-          "id": "Kalau tidak, \"   \" (tiga spasi) lolos aturan 3 karakter. Transform berjalan sebelum validasi, jadi aturannya melihat nilai yang sudah di-trim."
+          "id": "Jika tidak, \"   \" (tiga spasi) lolos aturan 3 karakter. Transform berjalan sebelum validasi, jadi aturannya melihat nilai yang sudah di-trim."
         }
       }
     ]
@@ -1377,8 +1377,8 @@ export const mgsBuildTopics: FocusTopic[] = [
           "id": "Mana dari keempatnya yang kamu tambahkan pertama di API sungguhan, dan kenapa?"
         },
         "a": {
-          "en": "The request id: it costs a few lines and makes every other problem debuggable, because each generic error can be matched to its log entry.",
-          "id": "Request id: hanya beberapa baris dan membuat setiap masalah lain bisa di-debug, karena setiap error generik bisa dicocokkan dengan entri log-nya."
+          "en": "The request id: it costs a few lines and makes every other problem debuggable, because you can match each generic error to its log entry.",
+          "id": "Request id: hanya beberapa baris dan membuat setiap masalah lain bisa di-debug, karena setiap error generik bisa cocok dengan entri log-nya."
         }
       }
     ]

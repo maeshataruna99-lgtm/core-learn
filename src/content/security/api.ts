@@ -23,7 +23,7 @@ export const cards: Card[] = [
   },
   {
     ...base, id: 'security/authn-authz/authn-vs-authz', topic: 'authn-authz', type: 'mcq', level: 'beginner', tags: ['auth'],
-    question: 'A user is logged in but requests another user\'s invoice and gets a 403. Which check failed?',
+    question: 'A user logs in, requests another user\'s invoice, and gets a 403. Which check failed?',
     options: ['Authorization', 'Authentication', 'Input validation', 'Rate limiting'],
     answerIndex: 0,
     explanation: 'Authentication proves who you are (401 when missing or invalid). Authorization decides what you may do (403 when forbidden).',
@@ -31,10 +31,10 @@ export const cards: Card[] = [
   },
   {
     ...base, id: 'security/password-storage/hash-choice', topic: 'password-storage', type: 'mcq', level: 'beginner', tags: ['passwords'],
-    question: 'How should user passwords be stored?',
+    question: 'How should you store user passwords?',
     options: [
       'Salted hash from a slow algorithm such as argon2 or bcrypt',
-      'Encrypted with AES so they can be recovered',
+      'Encrypted with AES so an admin can recover them',
       'Hashed with SHA-256, unsalted',
       'Plain text behind a firewall',
     ],

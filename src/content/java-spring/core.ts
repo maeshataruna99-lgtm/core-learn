@@ -21,7 +21,7 @@ export const cards: Card[] = [
     options: ['2 2.5', '2 2.0', '2.5 2.5', '2 2'],
     answerIndex: 1,
     verifiedOutput: '2 2.0',
-    explanation: 'Both operands are int, so the division is integer division (2) even when the result is stored in a double. Write 5 / 2.0 to get 2.5.',
+    explanation: 'Both operands are int, so Java uses integer division (2) even when you store the result in a double. Write 5 / 2.0 to get 2.5.',
     docsUrl: 'https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.2',
   },
   {
@@ -101,12 +101,12 @@ public class Main {
     question: 'RestClientConfig defines two RestClient.Builder beans (one @Primary and plain, one @LoadBalanced). Why mark the plain one @Primary?',
     options: [
       'Other components that inject RestClient.Builder without a qualifier, such as the Eureka client, must get the plain one',
-      'So the load-balanced builder is never created',
+      'So Spring never creates the load-balanced builder',
       'To make beans singletons',
       'Because @Primary is required on every @Bean method',
     ],
     answerIndex: 0,
-    explanation: 'With two beans of the same type, injection is ambiguous. @Primary decides the default; the load-balanced builder is requested explicitly where service-name resolution is needed.',
+    explanation: 'With two beans of the same type, injection is ambiguous. @Primary decides the default; other code requests the load-balanced builder explicitly where it needs service-name resolution.',
     source: { repo: assessment, path: `${svc}/config/RestClientConfig.java` },
     docsUrl: `${spring}/core/beans/annotation-config/autowired-primary.html`,
   },
@@ -117,7 +117,7 @@ public class Main {
     options: [
       'jackson-dataformat-xml is on the classpath, and a browser Accept header that prefers XML would otherwise receive XML',
       'To make the endpoint faster',
-      'Because JSON is not supported by default',
+      'Because Spring does not support JSON by default',
       'To require authentication',
     ],
     answerIndex: 0,
@@ -165,7 +165,7 @@ public class Main {
   },
   {
     ...base, topic: 'jpa', id: 'java-spring/jpa/transactional-self-invocation', type: 'mcq', level: 'advanced', tags: ['transactions', 'proxies'],
-    question: 'Method a() in a bean calls this.b(), and b() is annotated @Transactional. Why is no transaction started?',
+    question: 'Method a() in a bean calls this.b(), and b() has @Transactional. Why does Spring start no transaction?',
     options: [
       'Spring applies @Transactional through a proxy, and a call on this bypasses the proxy',
       'b() must be private',
@@ -173,7 +173,7 @@ public class Main {
       'Transactions require @Async',
     ],
     answerIndex: 0,
-    explanation: 'Self-invocation never goes through the proxy. Move b() to another bean, or put @Transactional on the entry point that is called from outside.',
+    explanation: 'Self-invocation never goes through the proxy. Move b() to another bean, or put @Transactional on the entry point that external code calls.',
     docsUrl: `${spring}/data-access/transaction/declarative/annotations.html`,
   },
   // ---- validation (more) ----

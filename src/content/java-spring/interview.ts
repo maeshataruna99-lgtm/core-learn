@@ -19,7 +19,7 @@ export const cards: Card[] = [
     },
     question: 'Which statement about JVM, JRE and JDK is correct?',
     options: [
-      'The JVM runs bytecode; the JRE is the JVM plus the standard libraries; the JDK adds development tools such as the compiler',
+      'The JVM runs bytecode; the JRE adds standard libraries; the JDK adds development tools such as the compiler',
       'The JDK runs bytecode; the JVM compiles source code; the JRE is only for Windows',
       'They are three names for the same program',
       'The JRE contains the compiler and the JVM is only a text editor',
@@ -32,7 +32,7 @@ export const cards: Card[] = [
     ...base, topic: 'java-core', id: 'java-spring/java-core/string-pool', level: 'beginner', type: 'output', tags: ['strings', 'interview'],
     primer: {
       en: 'Java keeps a shared table of text values written directly in the code (literals), called the String Pool, so identical literals share one object. `new String(...)` always makes a separate object, and `intern()` returns the pooled one.',
-      id: 'Java menyimpan tabel bersama untuk teks yang ditulis langsung di kode (literal), disebut String Pool, sehingga literal yang sama memakai satu objek. `new String(...)` selalu membuat objek terpisah, dan `intern()` mengembalikan objek yang ada di pool.',
+      id: 'Java menyimpan tabel bersama untuk teks literal di kode, disebut String Pool, sehingga literal yang sama memakai satu objek. `new String(...)` selalu membuat objek terpisah, dan `intern()` mengembalikan objek yang ada di pool.',
     },
     language: 'java',
     code: `public class Main {
@@ -55,8 +55,8 @@ export const cards: Card[] = [
   {
     ...base, topic: 'java-core', id: 'java-spring/java-core/string-builder', level: 'beginner', type: 'output', tags: ['strings', 'interview'],
     primer: {
-      en: 'A String can never be changed after it is created. A StringBuilder is a text buffer you can change. StringBuffer is the older, thread-safe (and slower) version of StringBuilder.',
-      id: 'String tidak bisa diubah setelah dibuat. StringBuilder adalah buffer teks yang bisa diubah. StringBuffer adalah versi lama dari StringBuilder yang thread-safe (dan lebih lambat).',
+      en: 'A String can never change after creation. A StringBuilder is a text buffer you can change. StringBuffer is the older, thread-safe (and slower) version of StringBuilder.',
+      id: 'String tidak pernah berubah setelah tercipta. StringBuilder adalah buffer teks yang bisa kamu ubah. StringBuffer adalah versi lama dari StringBuilder yang thread-safe (dan lebih lambat).',
     },
     language: 'java',
     code: `public class Main {
@@ -72,7 +72,7 @@ export const cards: Card[] = [
     options: ['ab then a', 'ab then ab', 'a then a', 'a then ab'],
     answerIndex: 0,
     verifiedOutput: 'ab\na',
-    explanation: 'append changes the StringBuilder in place. concat returns a new String that was thrown away, so s is unchanged. Use StringBuilder to build text in a loop, and StringBuffer only when several threads share one buffer.',
+    explanation: 'append changes the StringBuilder in place. concat returns a new String that the code discards, so s stays unchanged. Use StringBuilder to build text in a loop, and StringBuffer only when several threads share one buffer.',
     docsUrl: `${oracle}/lang/StringBuilder.html`,
   },
   {
@@ -94,7 +94,7 @@ export const cards: Card[] = [
     options: ['0 null false', '0 "" false', 'null null null', 'The code does not compile'],
     answerIndex: 0,
     verifiedOutput: '0 null false',
-    explanation: 'Static and instance fields are initialized to their type\'s default. A local variable such as `int x; System.out.println(x);` would not compile.',
+    explanation: 'Java initializes static and instance fields to their type\'s default. A local variable such as `int x; System.out.println(x);` would not compile.',
     docsUrl: `${tutorial}/java/nutsandbolts/datatypes.html`,
   },
   {
@@ -148,7 +148,7 @@ export const cards: Card[] = [
     options: ['int int long Integer', 'byte int long Integer', 'int Integer long Integer', 'Object Object long Integer'],
     answerIndex: 0,
     verifiedOutput: 'int\nint\nlong\nInteger',
-    explanation: 'Overloads are chosen at compile time from the static argument types: widening a primitive (byte to int) beats boxing, and an exact match wins. Overriding, by contrast, is decided at runtime.',
+    explanation: 'The compiler chooses overloads at compile time from the static argument types: widening a primitive (byte to int) beats boxing, and an exact match wins. The JVM decides overriding, by contrast, at runtime.',
     docsUrl: `${tutorial}/java/javaOO/methods.html`,
   },
   {
@@ -173,7 +173,7 @@ export const cards: Card[] = [
     options: ['woof then animal', 'woof then dog', '... then animal', '... then dog'],
     answerIndex: 0,
     verifiedOutput: 'woof\nanimal',
-    explanation: 'Instance methods are overridden: the runtime type (Dog) decides, so sound() prints woof. Static methods are only hidden, not overridden: the declared type (Animal) decides, so kind() prints animal.',
+    explanation: 'Subclasses override instance methods: the runtime type (Dog) decides, so sound() prints woof. Static methods only hide, not override: the declared type (Animal) decides, so kind() prints animal.',
     docsUrl: `${tutorial}/java/IandI/override.html`,
   },
   {
@@ -212,7 +212,7 @@ public class Main {
     options: ['2', '1', '0', 'It throws an exception'],
     answerIndex: 0,
     verifiedOutput: '2',
-    explanation: 'Both points land in the same bucket, but equals() was not overridden, so they are different objects. The contract: equal objects must have equal hash codes, so override both equals and hashCode together.',
+    explanation: 'Both points land in the same bucket, but the class did not override equals(), so they are different objects. The contract: equal objects must have equal hash codes, so override both equals and hashCode together.',
     docsUrl: `${oracle}/lang/Object.html#hashCode()`,
   },
   {
@@ -237,7 +237,7 @@ public class Main {
     options: ['x then NPE', 'null then NPE', 'x then x', 'NPE then NPE'],
     answerIndex: 0,
     verifiedOutput: 'x\nNPE',
-    explanation: 'HashMap allows one null key and null values and is not synchronized. Hashtable is a legacy, synchronized class that rejects null. For thread-safe maps use ConcurrentHashMap, which also rejects null.',
+    explanation: 'HashMap allows one null key and null values and has no synchronization. Hashtable is a legacy, synchronized class that rejects null. For thread-safe maps use ConcurrentHashMap, which also rejects null.',
     docsUrl: `${oracle}/util/HashMap.html`,
   },
   {
@@ -245,7 +245,7 @@ public class Main {
     question: 'You mostly read elements by index and append at the end. Which List fits best?',
     options: ['ArrayList', 'LinkedList', 'Hashtable', 'TreeMap'],
     answerIndex: 0,
-    explanation: 'ArrayList is backed by an array: get(i) is O(1) and appending is amortized O(1). LinkedList needs O(n) to reach index i and its per-node memory overhead is larger; it only wins for frequent insertion or removal at known positions via an iterator.',
+    explanation: 'ArrayList uses a backing array: get(i) takes O(1) and appending takes O(1) amortized time. LinkedList needs O(n) to reach index i and uses more memory per node. LinkedList only wins for frequent insertion or removal at known positions via an iterator.',
     docsUrl: `${oracle}/util/ArrayList.html`,
   },
   {
@@ -290,20 +290,20 @@ public class Main {
     options: ['CME', '[2, 3]', '1', 'No output'],
     answerIndex: 0,
     verifiedOutput: 'CME',
-    explanation: 'ArrayList iterators are fail-fast: changing the list during a for-each (outside the iterator) is detected on the next step. Remove through iterator.remove(), use removeIf, or iterate a copy.',
+    explanation: 'ArrayList iterators are fail-fast: the iterator detects changes to the list during a for-each (outside the iterator) on the next step. Remove through iterator.remove(), use removeIf, or iterate a copy.',
     docsUrl: `${oracle}/util/ArrayList.html`,
   },
   {
     ...base, topic: 'java-core', id: 'java-spring/java-core/checked-vs-unchecked', level: 'intermediate', type: 'mcq', tags: ['exceptions', 'interview'],
     question: 'What is the difference between checked and unchecked exceptions?',
     options: [
-      'The compiler forces you to catch or declare checked exceptions; unchecked ones (RuntimeException and Error) are not enforced',
+      'The compiler forces you to catch or declare checked exceptions; it does not enforce unchecked ones (RuntimeException and Error)',
       'Checked exceptions happen only at runtime',
       'Unchecked exceptions must always be caught',
       'Checked exceptions cannot be thrown from methods',
     ],
     answerIndex: 0,
-    explanation: 'IOException is checked; NullPointerException and IllegalArgumentException are unchecked. Spring\'s @Transactional rolls back for unchecked exceptions by default, which is one reason this distinction matters in practice.',
+    explanation: 'The compiler checks IOException; it does not check NullPointerException or IllegalArgumentException. Spring\'s @Transactional rolls back for unchecked exceptions by default, which is one reason this distinction matters in practice.',
     docsUrl: `${tutorial}/essential/exceptions/runtime.html`,
   },
   {
@@ -325,7 +325,7 @@ public class Main {
     options: ['finally then 1', '1 then finally', 'finally', '1'],
     answerIndex: 0,
     verifiedOutput: 'finally\n1',
-    explanation: 'The finally block always runs before the method actually returns. Do not confuse final (a modifier), finally (a block) and finalize (an old, deprecated object method).',
+    explanation: 'The finally block always runs before the method returns. Do not confuse final (a modifier), finally (a block) and finalize (an old, deprecated object method).',
     docsUrl: `${tutorial}/essential/exceptions/finally.html`,
   },
   {
@@ -364,7 +364,7 @@ public class Main {
     options: ['worker then main', 'main then worker', 'worker', 'The order is random'],
     answerIndex: 0,
     verifiedOutput: 'worker\nmain',
-    explanation: 'start() launches the thread; join() makes the main thread wait until it finishes. Without join the order would not be guaranteed. You can create a thread by passing a Runnable (preferred) or by extending Thread.',
+    explanation: 'start() launches the thread; join() makes the main thread wait until it finishes. Without join you have no order guarantee. You can create a thread by passing a Runnable (preferred) or by extending Thread.',
     docsUrl: `${tutorial}/essential/concurrency/join.html`,
   },
   // ================= spring-boot-qa =================
@@ -389,7 +389,7 @@ public class Main {
     ...base, topic: 'spring-boot-qa', id: 'java-spring/spring-boot-qa/auto-configuration', level: 'intermediate', type: 'mcq', tags: ['boot', 'auto-configuration'],
     question: 'What is Spring Boot auto-configuration?',
     options: [
-      'Spring Boot configures beans automatically based on the libraries on the classpath and your properties, and backs off when you define your own',
+      'Spring Boot configures beans from classpath libraries and your properties, and backs off when you define your own',
       'A tool that generates source code for controllers',
       'A setting that restarts the app on changes',
       'A way to skip dependency injection',
@@ -430,7 +430,7 @@ public class Main {
     ...base, topic: 'spring-boot-qa', id: 'java-spring/spring-boot-qa/bean-scopes', level: 'intermediate', type: 'mcq', tags: ['beans', 'scope', 'interview'],
     question: 'How does prototype scope differ from the default singleton scope?',
     options: [
-      'A prototype bean is created anew every time it is requested; a singleton is created once per container',
+      'Spring creates a prototype bean anew on every request; it creates a singleton once per container',
       'Prototype beans are shared across applications',
       'Prototype scope is only for static methods',
       'There is no difference',
@@ -443,13 +443,13 @@ public class Main {
     ...base, topic: 'spring-boot-qa', id: 'java-spring/spring-boot-qa/constructor-vs-setter', level: 'intermediate', type: 'mcq', tags: ['di', 'interview'],
     question: 'Why do Spring maintainers prefer constructor injection over setter injection for required dependencies?',
     options: [
-      'The object is never created half-initialized, its dependencies can be final, and it is easy to build in a test',
+      'The object never starts half-initialized, its dependencies can be final, and tests build it easily',
       'Setters are not allowed in Spring',
       'Constructors make beans lazy',
       'Setter injection cannot inject interfaces',
     ],
     answerIndex: 0,
-    explanation: 'Use setter injection only for optional dependencies that can change. Field injection with @Autowired hides dependencies and needs reflection or Spring to be tested.',
+    explanation: 'Use setter injection only for optional dependencies that can change. Field injection with @Autowired hides dependencies and needs reflection or Spring for testing.',
     docsUrl: `${fw}/core/beans/dependencies/factory-collaborators.html`,
   },
   {
@@ -484,16 +484,16 @@ public class Main {
   {
     ...base, topic: 'hibernate', id: 'java-spring/hibernate/session-factory', level: 'intermediate', type: 'flashcard', tags: ['hibernate', 'interview'],
     front: 'SessionFactory vs Session in Hibernate',
-    back: 'A SessionFactory is a heavyweight, thread-safe object created once per database that produces sessions. A Session (JPA: EntityManager) is a lightweight, short-lived unit of work with a persistence context; it is not thread-safe, so do not share it between threads.',
+    back: 'A SessionFactory is a heavyweight, thread-safe object created once per database that produces sessions. A Session (JPA: EntityManager) is a lightweight, short-lived unit of work. It holds a persistence context and is not thread-safe, so do not share it between threads.',
     explanation: 'In Spring Boot you rarely create them: the EntityManagerFactory is configured for you and the EntityManager is injected, bound to the current transaction.',
     docsUrl: hib,
   },
   {
     ...base, topic: 'hibernate', id: 'java-spring/hibernate/entity-states', level: 'intermediate', type: 'mcq', tags: ['hibernate', 'interview'],
-    question: 'A new User object has just been created with `new User()` and has not been saved. In which entity state is it?',
+    question: 'You just created a new User object with `new User()` and have not saved it. In which entity state is it?',
     options: ['Transient', 'Persistent (managed)', 'Detached', 'Removed'],
     answerIndex: 0,
-    explanation: 'Transient: not associated with a session or a row. After persist/save it becomes persistent (managed). After the session closes it is detached. After remove it is removed.',
+    explanation: 'Transient: not associated with a session or a row. After persist/save it becomes persistent (managed). After the session closes it becomes detached. After remove it becomes removed.',
     docsUrl: hib,
   },
   {
@@ -501,12 +501,12 @@ public class Main {
     question: 'Inside a @Transactional method you load a User and call user.setName("Ann"), with no explicit save. What happens at commit?',
     options: [
       'Hibernate detects the change (dirty checking) and issues an UPDATE automatically',
-      'Nothing is saved without calling save()',
-      'The entity is deleted',
-      'An exception is thrown because setters are forbidden',
+      'Hibernate saves nothing without calling save()',
+      'Hibernate deletes the entity',
+      'Hibernate throws an exception because it forbids setters',
     ],
     answerIndex: 0,
-    explanation: 'Managed entities are tracked by the persistence context; changes are flushed as SQL when the transaction commits. Outside a transaction (or on a detached object) no automatic update happens.',
+    explanation: 'The persistence context tracks managed entities; Hibernate flushes changes as SQL when the transaction commits. Outside a transaction (or on a detached object) no automatic update happens.',
     docsUrl: hib,
   },
   {
@@ -525,15 +525,15 @@ public class Main {
   {
     ...base, topic: 'hibernate', id: 'java-spring/hibernate/persist-vs-merge', level: 'advanced', type: 'flashcard', tags: ['jpa', 'interview'],
     front: 'persist vs merge in JPA',
-    back: 'persist makes a new (transient) entity managed and schedules an INSERT; it does not return a different instance. merge copies the state of a possibly detached entity onto a managed instance (loading it if needed) and returns that managed copy, so you must use the returned object.',
-    explanation: 'Spring Data\'s save() calls persist for new entities and merge for existing ones. A common bug is changing the original object after merge and expecting the changes to be tracked.',
+    back: 'persist makes a new (transient) entity managed and schedules an INSERT; it does not return a different instance. merge copies a possibly detached entity onto a managed instance (loading it if needed). You must use the managed copy that merge returns.',
+    explanation: 'Spring Data\'s save() calls persist for new entities and merge for existing ones. A common bug is changing the original object after merge and expecting Hibernate to track the changes.',
     docsUrl: hib,
   },
   {
     ...base, topic: 'hibernate', id: 'java-spring/hibernate/find-vs-get-reference', level: 'advanced', type: 'mcq', tags: ['jpa', 'lazy', 'interview'],
     question: 'What is the difference between EntityManager.find() and getReference() (Hibernate\'s get() and load())?',
     options: [
-      'find loads the row now and returns null if missing; getReference returns a lazy proxy and fails with an exception on first use if the row does not exist',
+      'find loads the row now and returns null if missing; getReference returns a lazy proxy that throws if missing',
       'find returns a proxy; getReference always hits the database',
       'They are identical',
       'getReference creates a new row',

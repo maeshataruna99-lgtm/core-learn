@@ -8,7 +8,7 @@ export const cards: Card[] = [
   {
     ...base, id: 'cs-basics/dsa/big-o-basics', level: 'beginner', type: 'flashcard', tags: ['big-o', 'interview'],
     primer: {
-      en: 'Two programs can both give the right answer, but one may get very slow when the data grows. Big-O notation describes how the work grows with the input size n, ignoring small details.',
+      en: 'Two programs can both give the right answer, but one slows down sharply when the data grows. Big-O notation describes how the work grows with the input size n, ignoring small details.',
       id: 'Dua program bisa sama-sama memberi jawaban benar, tetapi salah satunya bisa sangat lambat saat data bertambah. Notasi Big-O menggambarkan bagaimana pekerjaan bertambah mengikuti ukuran input n, dengan mengabaikan detail kecil.',
     },
     front: 'What do O(1), O(log n), O(n), O(n log n) and O(n²) mean?',
@@ -20,12 +20,12 @@ export const cards: Card[] = [
     ...base, id: 'cs-basics/dsa/nested-loops', level: 'beginner', type: 'mcq', tags: ['big-o'],
     primer: {
       en: 'Count how many times the innermost line runs. A single loop over n items runs n times. A loop inside another loop runs n times n.',
-      id: 'Hitung berapa kali baris paling dalam dijalankan. Satu loop atas n item berjalan n kali. Loop di dalam loop lain berjalan n kali n.',
+      id: 'Hitung berapa kali program menjalankan baris paling dalam. Satu loop atas n item berjalan n kali. Loop di dalam loop lain berjalan n kali n.',
     },
     question: 'What is the time complexity of `for i in 0..n { for j in 0..n { work() } }`?',
     options: ['O(n²)', 'O(n)', 'O(log n)', 'O(2n)'],
     answerIndex: 0,
-    explanation: 'work() runs n × n times. Constants are dropped in Big-O, so O(2n) is just O(n), but a nested loop over the same data is O(n²).',
+    explanation: 'work() runs n × n times. Big-O drops constants, so O(2n) becomes O(n), but a nested loop over the same data is O(n²).',
     docsUrl: `${wiki}/Time_complexity`,
   },
   {
@@ -48,7 +48,7 @@ export const cards: Card[] = [
   {
     ...base, id: 'cs-basics/dsa/stack-lifo', level: 'beginner', type: 'output', tags: ['stack'],
     primer: {
-      en: 'A stack is a pile of plates: you add on top and take from the top, so the last thing in is the first thing out (LIFO). A browser\'s back button and undo both work like a stack.',
+      en: 'A stack is a pile of plates: you add and take from the top. Thus the last item in comes out first (LIFO). A browser\'s back button and undo both work like a stack.',
       id: 'Stack seperti tumpukan piring: kamu menaruh di atas dan mengambil dari atas, sehingga yang terakhir masuk adalah yang pertama keluar (LIFO). Tombol back browser dan undo bekerja seperti stack.',
     },
     language: 'js',
@@ -66,7 +66,7 @@ console.log(stack.pop(), stack.pop(), stack.length);`,
   {
     ...base, id: 'cs-basics/dsa/hash-table', level: 'intermediate', type: 'flashcard', tags: ['hashing', 'interview'],
     front: 'How does a hash table work, and what is a collision?',
-    back: 'A hash function turns a key into an index of an array of buckets, so lookups, inserts and deletes are O(1) on average. A collision happens when two keys map to the same bucket; it is handled by chaining (a small list per bucket) or probing for another slot. With many collisions it degrades toward O(n).',
+    back: 'A hash function turns a key into a bucket array index, so lookups, inserts, and deletes are O(1) on average. A collision happens when two keys map to one bucket. Chaining (a small list per bucket) or probing for another slot resolves collisions. With many collisions it degrades toward O(n).',
     explanation: 'Java\'s HashMap, JavaScript\'s Map and Python\'s dict are hash tables. That is also why objects used as keys need a consistent hashCode and equals.',
     docsUrl: `${wiki}/Hash_table`,
   },
@@ -148,7 +148,7 @@ try {
     ...base, id: 'cs-basics/dsa/sorting-complexity', level: 'intermediate', type: 'mcq', tags: ['sorting', 'big-o', 'interview'],
     question: 'Which statement about sorting algorithms is correct?',
     options: [
-      'Merge sort is O(n log n) in every case; quicksort is O(n log n) on average but O(n²) in its worst case',
+      'Merge sort is always O(n log n); quicksort averages O(n log n) but degrades to O(n²) worst case',
       'Bubble sort is O(n log n)',
       'Quicksort is always faster than merge sort',
       'Every comparison sort can run in O(n)',
@@ -160,7 +160,7 @@ try {
   {
     ...base, id: 'cs-basics/dsa/tree-terms', level: 'beginner', type: 'flashcard', tags: ['trees'],
     primer: {
-      en: 'A tree is data arranged like a family tree or a folder structure: one starting point at the top, and each item can have items below it.',
+      en: 'A tree arranges data like a family tree or folder structure. One root starts at the top, and each node can hold child nodes below.',
       id: 'Tree adalah data yang tersusun seperti silsilah keluarga atau struktur folder: satu titik awal di atas, dan setiap item bisa punya item di bawahnya.',
     },
     front: 'What are the root, leaf, parent, child and height of a tree?',
@@ -193,7 +193,7 @@ console.log(inorder(root).join(' '));`,
     options: ['1 3 4 5 8', '5 3 8 1 4', '8 5 4 3 1', '1 4 3 8 5'],
     answerIndex: 0,
     verifiedOutput: '1 3 4 5 8',
-    explanation: 'In a binary search tree every left value is smaller and every right value is larger. An in-order traversal (left, node, right) therefore visits values in sorted order. Search, insert and delete are O(log n) when the tree is balanced.',
+    explanation: 'In a binary search tree every left value is smaller and every right value is larger. An in-order traversal (left, node, right) therefore visits values in sorted order. Search, insert, and delete run in O(log n) on a balanced tree.',
     docsUrl: `${wiki}/Binary_search_tree`,
   },
   {

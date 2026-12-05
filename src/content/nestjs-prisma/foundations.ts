@@ -21,7 +21,7 @@ export const cards: Card[] = [
     ...base, topic: 'foundations', id: 'nestjs-prisma/foundations/module-controller-provider', type: 'mcq', tags: ['architecture', 'interview'],
     primer: {
       en: 'Think of a shop. The controller is the cashier who talks to the customer (HTTP requests). The provider (service) is the staff who does the real work. The module is the department that groups them together.',
-      id: 'Bayangkan sebuah toko. Controller adalah kasir yang berbicara dengan pelanggan (HTTP request). Provider (service) adalah staf yang mengerjakan tugas sebenarnya. Module adalah divisi yang mengelompokkan keduanya.',
+      id: 'Bayangkan sebuah toko. Controller adalah kasir yang berbicara dengan pelanggan (HTTP request). Provider (service) adalah staf yang mengerjakan tugas inti. Module adalah divisi yang mengelompokkan keduanya.',
     },
     question: 'In NestJS, which statement matches the roles?',
     options: [
@@ -38,7 +38,7 @@ export const cards: Card[] = [
     ...base, topic: 'foundations', id: 'nestjs-prisma/foundations/decorators', type: 'flashcard', tags: ['decorators'],
     primer: {
       en: 'The `@Something()` lines above classes and methods are decorators. They attach extra meaning, like a label on a box, that the framework reads later.',
-      id: 'Baris `@Sesuatu()` di atas class dan method disebut decorator. Decorator menempelkan makna tambahan, seperti label pada kotak, yang dibaca framework kemudian.',
+      id: 'Baris `@Sesuatu()` di atas class dan method disebut decorator. Decorator menempelkan makna tambahan, seperti label pada kotak, lalu framework membacanya kemudian.',
     },
     front: 'What do decorators like @Controller(), @Get() and @Injectable() do?',
     back: 'They attach metadata to a class or method. @Controller("users") says "this class handles /users", @Get(":id") says "this method handles GET /users/:id", @Injectable() says "Nest may create and inject this class".',
@@ -60,7 +60,7 @@ export const cards: Card[] = [
   {
     ...base, topic: 'foundations', id: 'nestjs-prisma/foundations/http-status-codes', type: 'mcq', tags: ['http'],
     primer: {
-      en: 'Every HTTP response starts with a number that tells the client what happened: 2xx means success, 4xx means the client made a mistake, 5xx means the server failed.',
+      en: 'Every HTTP response starts with a number that tells the client what happened. 2xx means success, 4xx means the client made a mistake, and 5xx means the server failed.',
       id: 'Setiap respons HTTP diawali angka yang memberi tahu client apa yang terjadi: 2xx berarti berhasil, 4xx berarti client keliru, 5xx berarti server gagal.',
     },
     question: 'A user asks for /users/999 but no such user exists. Which status fits?',
@@ -76,8 +76,8 @@ export const cards: Card[] = [
       id: 'Prisma adalah cara program TypeScript berbicara dengan database tanpa menulis SQL manual. Kamu mendeskripsikan tabel sekali, lalu Prisma memberi fungsi bertipe seperti `prisma.user.findMany()`.',
     },
     front: 'What is Prisma?',
-    back: 'An ORM for Node and TypeScript. You define models in schema.prisma, Prisma migrates the database to match, and generates a type-safe client so queries are checked by the compiler.',
-    explanation: 'It plays the role Hibernate/JPA plays in the Java stack. These cards teach Prisma Client as used in Prisma ORM 7 and earlier (schema.prisma and prisma.user.create(...)); the newest docs describe a different API, so check which version a project uses.',
+    back: 'An ORM for Node and TypeScript. You define models in schema.prisma, Prisma migrates the database to match, and Prisma generates a type-safe client so the compiler checks queries.',
+    explanation: 'It plays the role Hibernate/JPA plays in the Java stack. These cards teach Prisma Client in Prisma ORM 7 and earlier (schema.prisma and prisma.user.create(...)). The newest docs describe a different API, so check which version a project uses.',
     docsUrl: `${prisma}/prisma-schema/overview`,
   },
   {
@@ -111,7 +111,7 @@ export const cards: Card[] = [
   {
     ...base, topic: 'foundations', id: 'nestjs-prisma/foundations/what-is-a-dto', type: 'flashcard', tags: ['dto', 'validation'],
     primer: {
-      en: 'Data arriving from a client is untrusted. A DTO is a small class that describes exactly what you expect (an email, a name) and lets Nest check it.',
+      en: 'A client sends untrusted data. A DTO is a small class that describes exactly what you expect (an email, a name) and lets Nest check it.',
       id: 'Data yang datang dari client tidak boleh dipercaya begitu saja. DTO adalah class kecil yang menjelaskan persis apa yang kamu harapkan (email, nama) dan memungkinkan Nest memeriksanya.',
     },
     front: 'What is a DTO in NestJS and how is it validated?',

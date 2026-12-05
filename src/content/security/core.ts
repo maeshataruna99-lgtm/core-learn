@@ -19,12 +19,12 @@ console.log(db.prepare('SELECT name FROM users WHERE name = ?').all(name).length
     options: ['0 then 0', '2 then 0', '2 then 2', '0 then 2'],
     answerIndex: 1,
     verifiedOutput: '2\n0',
-    explanation: 'Concatenating the input turns the WHERE clause into name = \'x\' OR \'1\'=\'1\', which matches every row. A bound parameter is treated as data, so nothing matches the literal string.',
+    explanation: 'Concatenating the input turns the WHERE clause into name = \'x\' OR \'1\'=\'1\', which matches every row. The database treats a bound parameter as data, so nothing matches the literal string.',
     docsUrl: `${cheat}/SQL_Injection_Prevention_Cheat_Sheet.html`,
   },
   {
     ...base, topic: 'sql-injection', id: 'security/sql-injection/dynamic-order-by', type: 'mcq', level: 'advanced', tags: ['injection', 'sql'],
-    question: 'You build `ORDER BY ${sort}` from a query-string value. Bound parameters cannot be used for column names. What is the safe approach?',
+    question: 'You build `ORDER BY ${sort}` from a query-string value. You cannot use bound parameters for column names. What is the safe approach?',
     options: [
       'Map the input to a fixed allowlist of column names and reject anything else',
       'Escape single quotes in the value',
@@ -32,7 +32,7 @@ console.log(db.prepare('SELECT name FROM users WHERE name = ?').all(name).length
       'Wrap it in parentheses',
     ],
     answerIndex: 0,
-    explanation: 'Identifiers and keywords cannot be parameterized, so validate them against a closed set you control.',
+    explanation: 'You cannot parameterize identifiers and keywords, so validate them against a closed set you control.',
     docsUrl: `${cheat}/SQL_Injection_Prevention_Cheat_Sheet.html#defense-option-3-allow-list-input-validation`,
   },
   // ---- authn-authz (more) ----
@@ -58,13 +58,13 @@ async getInvoice(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     ...base, topic: 'authn-authz', id: 'security/authn-authz/jwt-expiry-revocation', type: 'mcq', level: 'intermediate', tags: ['jwt'],
     question: 'Why do access tokens usually have a short lifetime (minutes) paired with a longer-lived refresh token?',
     options: [
-      'A stolen access token is only useful briefly, and the refresh token can be revoked server-side',
+      'A stolen access token is only useful briefly, and the server can revoke the refresh token',
       'Short tokens are cheaper to sign',
       'Browsers delete long tokens',
       'JWT libraries reject tokens over 1 hour',
     ],
     answerIndex: 0,
-    explanation: 'A self-contained JWT cannot be revoked before it expires, so you limit the damage window and keep revocation on the refresh path.',
+    explanation: 'You cannot revoke a self-contained JWT before it expires, so you limit the damage window and keep revocation on the refresh path.',
     source: { repo: light, path: 'apps/api/src/auth/auth.service.ts' },
     docsUrl: `${cheat}/REST_Security_Cheat_Sheet.html`,
   },
@@ -114,7 +114,7 @@ console.log(hash('pw', s1) === hash('pw', s1), hash('pw', s1) === hash('pw', s2)
       'The stack trace',
     ],
     answerIndex: 0,
-    explanation: 'Distinct messages (or timing differences) let attackers enumerate which emails are registered.',
+    explanation: 'Distinct messages (or timing differences) let attackers enumerate which emails have accounts.',
     docsUrl: `${cheat}/Authentication_Cheat_Sheet.html#authentication-and-error-messages`,
   },
   // ---- input-validation ----
@@ -196,7 +196,7 @@ download(@Param('name') name: string, @Res() res: Response) {
   },
   {
     ...base, topic: 'cors', id: 'security/cors/not-an-auth-mechanism', type: 'mcq', level: 'beginner', tags: ['cors'],
-    question: 'What does CORS actually protect?',
+    question: 'What does CORS protect?',
     options: [
       'It tells the browser whether a page from another origin may read the response; it does not stop non-browser clients',
       'It blocks all requests from other origins at the network level',
@@ -308,7 +308,7 @@ console.log(logs.some((l) => l.includes('hunter2')));`,
   },
   {
     ...base, topic: 'owasp-api-top-10', id: 'security/owasp-api-top-10/bfla', type: 'mcq', level: 'intermediate', tags: ['owasp', 'authorization'],
-    question: 'A normal user can call `DELETE /admin/users/5` because only authentication is checked. Which risk is this?',
+    question: 'A normal user can call `DELETE /admin/users/5` because the server checks only authentication. Which risk is this?',
     options: [
       'Broken function level authorization (API5)',
       'Broken object level authorization (API1)',

@@ -409,7 +409,7 @@ export const simrsChatbotScreens: LabScreen[] = [
     quiz: [
       {
         q: {
-          en: 'Which component in this chatbot actually uses Neural Network / Deep Learning (pre-trained)?',
+          en: 'Which component in this chatbot uses Neural Network / Deep Learning (pre-trained)?',
           id: 'Komponen mana di chatbot ini yang benar-benar memakai Neural Network / Deep Learning (pre-trained)?',
         },
         options: [

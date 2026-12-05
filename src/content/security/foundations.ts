@@ -12,7 +12,7 @@ export const cards: Card[] = [
       id: 'Pada HTTP biasa, siapa pun di Wi-Fi yang sama bisa membaca atau mengubah data di perjalanan, seperti kartu pos. HTTPS memasukkan data ke amplop tertutup yang ditandatangani.',
     },
     front: 'What does HTTPS add to HTTP?',
-    back: 'TLS: it encrypts traffic so others cannot read it, detects tampering, and lets the browser verify (through a certificate) that it is talking to the real server.',
+    back: 'TLS: it encrypts traffic so others cannot read it, and detects tampering. It also lets the browser verify the real server through a certificate.',
     explanation: 'HTTPS protects data in transit only. It does not protect against bugs in the application itself.',
     docsUrl: 'https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security',
   },
@@ -24,8 +24,8 @@ export const cards: Card[] = [
     },
     question: 'Which is the main difference between hashing and encryption?',
     options: [
-      'Encryption can be reversed with a key; a hash is one-way',
-      'Hashing can be reversed; encryption cannot',
+      'A key reverses encryption; a hash is one-way',
+      'A key reverses hashing; encryption is one-way',
       'They are the same operation',
       'Hashing needs a key; encryption does not',
     ],
@@ -53,19 +53,19 @@ console.log(escapeHtml('<b>hi</b>'));`,
   {
     ...base, topic: 'foundations', id: 'security/foundations/csrf', type: 'flashcard', tags: ['csrf'],
     primer: {
-      en: 'Your browser attaches your login cookie to every request to a site, even requests started by another site. CSRF abuses that: a bad page makes your browser send a "transfer money" request while you are logged in.',
+      en: 'Your browser attaches your login cookie to every request to a site, even requests started by another site. CSRF abuses that: a bad page makes your browser send a "transfer money" request during an active session.',
       id: 'Browser menempelkan cookie login ke setiap request ke sebuah situs, bahkan request yang dimulai oleh situs lain. CSRF menyalahgunakan hal itu: halaman jahat membuat browsermu mengirim request "transfer uang" saat kamu sedang login.',
     },
     front: 'What is CSRF and how do you defend against it?',
     back: 'Cross-Site Request Forgery: another site makes the victim\'s browser send an authenticated request. Defend with SameSite cookies (Lax or Strict), anti-CSRF tokens, and by never changing data on GET requests.',
-    explanation: 'APIs that read a token from an Authorization header (not a cookie) are not affected, because the browser does not attach that header by itself.',
+    explanation: 'APIs that read a token from an Authorization header (not a cookie) stay safe, because the browser does not attach that header by itself.',
     docsUrl: `${cheat}/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html`,
   },
   {
     ...base, topic: 'foundations', id: 'security/foundations/httponly-cookie', type: 'mcq', tags: ['cookies', 'xss'],
     primer: {
       en: 'A cookie is a small piece of data the browser stores and sends back automatically. Flags on the cookie decide who may read it.',
-      id: 'Cookie adalah data kecil yang disimpan browser dan dikirim balik secara otomatis. Flag pada cookie menentukan siapa yang boleh membacanya.',
+      id: 'Cookie adalah data kecil yang browser simpan dan kirim balik secara otomatis. Flag pada cookie menentukan siapa yang boleh membacanya.',
     },
     question: 'What does the HttpOnly flag on a session cookie do?',
     options: [
@@ -81,7 +81,7 @@ console.log(escapeHtml('<b>hi</b>'));`,
   {
     ...base, topic: 'foundations', id: 'security/foundations/least-privilege', type: 'flashcard', tags: ['principles'],
     primer: {
-      en: 'Give a person or program only the access it needs for its job and nothing more, like giving a guest a key to one room, not to the whole house.',
+      en: 'Give a person or program only the access it needs for its job and nothing more. It is like giving a guest a key to one room, not the whole house.',
       id: 'Berikan orang atau program hanya akses yang dibutuhkan untuk tugasnya dan tidak lebih, seperti memberi tamu kunci satu kamar, bukan seluruh rumah.',
     },
     front: 'What is the principle of least privilege?',

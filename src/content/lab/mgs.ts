@@ -553,7 +553,7 @@ const screens: LabScreen[] = [
     ],
     quiz: [
       {
-        q: { en: 'A DONE ticket is moved back to OPEN with a valid body. Which status?', id: 'Ticket DONE dipindah kembali ke OPEN dengan body valid. Status apa?' },
+        q: { en: 'You move a DONE ticket back to OPEN with a valid body. Which status returns?', id: 'Ticket DONE dipindah kembali ke OPEN dengan body valid. Status apa?' },
         options: [{ en: '400', id: '400' }, { en: '404', id: '404' }, { en: '409', id: '409' }],
         answer: 2,
         explain: { en: 'The request is well formed and the ticket exists, but it conflicts with the current state.', id: 'Request-nya berbentuk benar dan ticket ada, tetapi bertentangan dengan state saat ini.' },

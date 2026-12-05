@@ -6,7 +6,7 @@ export const simrsQuiz: Record<string, LabQuiz[]> = {
     {
       q: {
         en: 'Which service issues the JWT HS256 token after submitting the login form?',
-        id: 'Layanan mana yang menerbitkan token JWT HS256 setelah form login dikirim?',
+        id: 'Layanan mana yang menerbitkan token JWT HS256 setelah pengguna mengirim form login?',
       },
       options: [
         { en: 'backend-yii (`POST /system/auth/login`)', id: 'backend-yii (`POST /system/auth/login`)' },
@@ -55,7 +55,7 @@ export const simrsQuiz: Record<string, LabQuiz[]> = {
   pendaftaran: [
     {
       q: {
-        en: 'When two clerks register the same patient to the same polyclinic on the same date simultaneously (D.1), what stops the duplicate?',
+        en: 'Two clerks register the same patient to one polyclinic on the same date together (D.1). What stops the duplicate?',
         id: 'Saat dua petugas mendaftarkan pasien yang sama ke poli dan tanggal yang sama secara bersamaan (D.1), apa yang mencegah duplikat?',
       },
       options: [
@@ -172,7 +172,7 @@ export const simrsQuiz: Record<string, LabQuiz[]> = {
     {
       q: {
         en: 'When the doctor submits an order in the `Laboratorium` tab, where do external analyzer results return later?',
-        id: 'Saat dokter membuat order di tab `Laboratorium`, ke mana hasil dari alat lab eksternal dikirim kembali?',
+        id: 'Saat dokter membuat order di tab `Laboratorium`, ke mana alat lab eksternal mengirim hasilnya?',
       },
       options: [
         { en: 'Directly into React localStorage', id: 'Langsung ke localStorage React' },
@@ -238,7 +238,7 @@ export const simrsQuiz: Record<string, LabQuiz[]> = {
     {
       q: {
         en: 'What does the `Riwayat Mutasi` action on each drug row display?',
-        id: 'Apa yang ditampilkan oleh aksi `Riwayat Mutasi` pada tiap baris obat?',
+        id: 'Apa yang aksi `Riwayat Mutasi` tampilkan pada tiap baris obat?',
       },
       options: [
         { en: 'The `t_stok_mutasi` ledger of every stock in/out/adjustment with `stok_sebelum`, `stok_sesudah`, and reference', id: 'Buku besar `t_stok_mutasi` dari setiap mutasi masuk/keluar/penyesuaian beserta `stok_sebelum`, `stok_sesudah`, dan referensi' },

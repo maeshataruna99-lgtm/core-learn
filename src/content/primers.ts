@@ -9,15 +9,15 @@ export const primers: Record<string, Primer> = {
   // ---------------- typescript-node ----------------
   'typescript-node/types/unknown-vs-any': p(
     'TypeScript normally checks that you use values correctly. `any` switches that checking off for a value. `unknown` means "I do not know the type yet", and TypeScript makes you check before you use it.',
-    'TypeScript biasanya memeriksa apakah kamu memakai nilai dengan benar. `any` mematikan pemeriksaan itu untuk sebuah nilai. `unknown` berarti "aku belum tahu tipenya", dan TypeScript mewajibkan kamu memeriksanya dulu sebelum dipakai.',
+    'TypeScript biasanya memeriksa apakah kamu memakai nilai dengan benar. `any` mematikan pemeriksaan itu untuk sebuah nilai. `unknown` berarti "aku belum tahu tipenya", dan TypeScript mewajibkan kamu memeriksanya dulu sebelum menggunakannya.',
   ),
   'typescript-node/types/typeof-null': p(
     '`typeof` tells you what kind of value you have, as text such as "string" or "object". It has one famous oddity: for `null` it says "object".',
     '`typeof` memberi tahu jenis sebuah nilai dalam bentuk teks seperti "string" atau "object". Ada satu keanehan terkenal: untuk `null` hasilnya "object".',
   ),
   'typescript-node/types/default-sort': p(
-    '`sort()` puts array items in order. Without a comparison function it converts items to text first, so numbers are compared like words ("10" comes before "9").',
-    '`sort()` mengurutkan item array. Tanpa fungsi pembanding, item diubah menjadi teks dulu, sehingga angka dibandingkan seperti kata ("10" muncul sebelum "9").',
+    '`sort()` puts array items in order. Without a comparison function it converts items to text first, so it compares numbers like words ("10" comes before "9").',
+    '`sort()` mengurutkan item array. Tanpa fungsi pembanding, JavaScript mengubah item menjadi teks dulu, sehingga ia membandingkan angka seperti kata ("10" muncul sebelum "9").',
   ),
   'typescript-node/error-handling/json-parse-throws': p(
     '`JSON.parse` turns JSON text into a JavaScript value. If the text is not valid JSON it throws an error instead of returning something, and `try/catch` is how you handle that.',
@@ -33,7 +33,7 @@ export const primers: Record<string, Primer> = {
   ),
   'typescript-node/types/nullish-coalescing': p(
     'A default value is what you use when something is missing. `||` uses the default for any "falsey" value (0, empty text), while `??` only uses it for `null` or `undefined`.',
-    'Nilai default adalah nilai yang dipakai saat sesuatu tidak ada. `||` memakai default untuk semua nilai "falsy" (0, teks kosong), sedangkan `??` hanya memakainya untuk `null` atau `undefined`.',
+    'Nilai default adalah nilai yang kamu pakai saat sesuatu tidak ada. `||` memakai default untuk semua nilai "falsy" (0, teks kosong), sedangkan `??` hanya memakainya untuk `null` atau `undefined`.',
   ),
   'typescript-node/types/assignment-in-if': p(
     'One equals sign `=` stores a value in a variable. Three equals signs `===` compare two values. Mixing them up inside an `if` is a classic beginner bug.',
@@ -44,12 +44,12 @@ export const primers: Record<string, Primer> = {
     'TypeScript bisa membuat tipe baru dari tipe yang sudah ada tanpa menulis ulang. `Partial`, `Pick`, `Omit`, dan `Required` adalah pembantu siap pakai untuk itu.',
   ),
   'typescript-node/utility-types/record': p(
-    'Sometimes an object is used like a dictionary: you look up a value by a key, such as a role name. `Record` describes that kind of object.',
-    'Kadang objek dipakai seperti kamus: kamu mencari nilai lewat sebuah kunci, misalnya nama role. `Record` menggambarkan objek semacam itu.',
+    'Sometimes you use an object like a dictionary: you look up a value by a key, such as a role name. `Record` describes that kind of object.',
+    'Kadang kamu memakai objek seperti kamus: kamu mencari nilai lewat sebuah kunci, misalnya nama role. `Record` menggambarkan objek semacam itu.',
   ),
   'typescript-node/testing/vitest-mock-fn': p(
-    'In a test you often replace a real dependency (like a database) with a fake. A "mock function" is a fake function that remembers how it was called.',
-    'Dalam tes, kamu sering mengganti dependency asli (misalnya database) dengan tiruan. "Mock function" adalah fungsi tiruan yang mengingat bagaimana ia dipanggil.',
+    'In a test you often replace a real dependency (like a database) with a fake. A "mock function" is a fake function that remembers how code called it.',
+    'Dalam tes, kamu sering mengganti dependency asli (misalnya database) dengan tiruan. "Mock function" adalah fungsi tiruan yang mengingat bagaimana kode memanggilnya.',
   ),
   // ---------------- nestjs-prisma ----------------
   'nestjs-prisma/guards/what-is-a-guard': p(
@@ -57,7 +57,7 @@ export const primers: Record<string, Primer> = {
     'Guard ibarat penjaga pintu. Sebelum request sampai ke kode route-mu, guard memutuskan apakah request itu boleh masuk.',
   ),
   'nestjs-prisma/dto-validation/whitelist': p(
-    'A client can send extra fields you never asked for, such as `isAdmin: true`. "Whitelist" means: keep only the fields that are declared on the DTO and drop the rest.',
+    'A client can send extra fields you never asked for, such as `isAdmin: true`. "Whitelist" means: keep only the fields that you declare on the DTO and drop the rest.',
     'Client bisa mengirim field tambahan yang tidak kamu minta, misalnya `isAdmin: true`. "Whitelist" berarti: hanya simpan field yang dideklarasikan di DTO dan buang sisanya.',
   ),
   'nestjs-prisma/modules/exports': p(
@@ -65,12 +65,12 @@ export const primers: Record<string, Primer> = {
     'Di Nest setiap module menyimpan provider-nya secara privat secara default. Agar module lain bisa memakainya, module pemilik harus mendaftarkannya di `exports`.',
   ),
   'nestjs-prisma/di/default-scope': p(
-    'Nest creates providers once and shares the same object everywhere. This is called a singleton, and it is the default.',
+    'Nest creates providers once and shares the same object everywhere. Nest calls this a singleton, and it is the default.',
     'Nest membuat provider sekali saja dan membagikan objek yang sama ke mana-mana. Ini disebut singleton, dan ini adalah default-nya.',
   ),
   'nestjs-prisma/dto-validation/undecorated-dto': p(
-    'A DTO field is only checked or kept if it has a validation decorator such as `@IsEmail()`. A field with no decorator is invisible to the validator.',
-    'Field DTO hanya diperiksa atau dipertahankan jika punya decorator validasi seperti `@IsEmail()`. Field tanpa decorator tidak terlihat oleh validator.',
+    'ValidationPipe checks or keeps a DTO field only if it has a validation decorator such as `@IsEmail()`. A field with no decorator is invisible to the validator.',
+    'ValidationPipe hanya memeriksa atau mempertahankan field DTO jika field itu punya decorator validasi seperti `@IsEmail()`. Field tanpa decorator tidak terlihat oleh validator.',
   ),
   'nestjs-prisma/relations/select-vs-include': p(
     'When you read a record you can choose what comes back. `select` lists the exact fields you want. `include` adds related records (like a user\'s posts) on top of the normal fields.',
@@ -82,7 +82,7 @@ export const primers: Record<string, Primer> = {
   ),
   'nestjs-prisma/migrations/generate': p(
     'Changing `schema.prisma` does not change the database or the code by itself. A "migration" updates the database; "generate" rebuilds the typed client your code uses.',
-    'Mengubah `schema.prisma` tidak otomatis mengubah database atau kode. "Migration" memperbarui database; "generate" membangun ulang client bertipe yang dipakai kodemu.',
+    'Mengubah `schema.prisma` tidak otomatis mengubah database atau kode. "Migration" memperbarui database; "generate" membangun ulang client bertipe untuk kodemu.',
   ),
   'nestjs-prisma/pipes/parse-int': p(
     'URL parts such as `/users/12` arrive as text. A pipe sits between the request and your handler and can convert or check a value before your code sees it.',
@@ -93,7 +93,7 @@ export const primers: Record<string, Primer> = {
     'Saat terjadi masalah, kamu bisa melempar error siap pakai seperti `NotFoundException`. Nest mengubahnya menjadi kode status HTTP yang tepat untuk client.',
   ),
   'nestjs-prisma/prisma-queries/find-unique-vs-first': p(
-    'Prisma has two ways to fetch one record. One needs a field that is guaranteed unique (like an id). The other accepts any filter and returns the first match.',
+    'Prisma has two ways to fetch one record. One needs a unique field (like an id). The other accepts any filter and returns the first match.',
     'Prisma punya dua cara mengambil satu record. Satu butuh field yang dijamin unik (seperti id). Yang lain menerima filter apa saja dan mengembalikan hasil pertama yang cocok.',
   ),
   // ---------------- vue3 ----------------
@@ -114,8 +114,8 @@ export const primers: Record<string, Primer> = {
     '`ref` adalah kotak dengan `.value` di dalamnya. Di script kamu menulis `.value`. Di template Vue membukakan kotaknya untukmu, jadi kamu cukup menulis namanya.',
   ),
   'vue3/composition-api/script-setup': p(
-    '`<script setup>` is the short way to write a component\'s logic. Whatever you declare at its top level can be used directly in the template.',
-    '`<script setup>` adalah cara singkat menulis logika komponen. Apa pun yang kamu deklarasikan di tingkat atasnya bisa langsung dipakai di template.',
+    '`<script setup>` is the short way to write a component\'s logic. You can use whatever you declare at its top level directly in the template.',
+    '`<script setup>` adalah cara singkat menulis logika komponen. Kamu bisa langsung memakai apa pun yang kamu deklarasikan di tingkat atasnya di template.',
   ),
   'vue3/props-emits/mutate-prop': p(
     'Props belong to the parent. Changing a prop inside the child does not update the parent and Vue warns about it.',
@@ -127,11 +127,11 @@ export const primers: Record<string, Primer> = {
   ),
   'vue3/nuxt/auto-imports': p(
     'Nuxt is a framework built on top of Vue. To save typing, it automatically imports many things for you, so you can use them without an `import` line.',
-    'Nuxt adalah framework di atas Vue. Untuk menghemat ketikan, ia mengimpor banyak hal secara otomatis, sehingga bisa dipakai tanpa baris `import`.',
+    'Nuxt adalah framework di atas Vue. Untuk menghemat ketikan, ia mengimpor banyak hal secara otomatis, sehingga kamu bisa memakainya tanpa baris `import`.',
   ),
   'vue3/pinia/when-to-use': p(
-    'Pinia is Vue\'s shared storage. Data that many unrelated screens need (like the logged-in user) can live there instead of being passed through every component.',
-    'Pinia adalah penyimpanan bersama milik Vue. Data yang dibutuhkan banyak layar yang tidak berhubungan (misalnya user yang login) bisa disimpan di sana, bukan dioper lewat setiap komponen.',
+    'Pinia is Vue\'s shared storage. Data that many unrelated screens need (like the logged-in user) can live there instead of passing through every component.',
+    'Pinia adalah penyimpanan bersama milik Vue. Data yang dibutuhkan banyak layar yang tidak berhubungan (misalnya user yang login) bisa tinggal di sana, bukan dioper lewat setiap komponen.',
   ),
   'vue3/forms/v-model-modifiers': p(
     '`v-model` links a form field to a variable in both directions. Modifiers such as `.number` and `.trim` adjust the value on its way in.',
@@ -143,7 +143,7 @@ export const primers: Record<string, Primer> = {
   ),
   // ---------------- java-spring ----------------
   'java-spring/java-basics/string-equality': p(
-    'In Java `==` asks "are these the very same object in memory?". `.equals()` asks "do these contain the same text?". For text you almost always want `.equals()`.',
+    'In Java `==` asks "are these the exact same object in memory?". `.equals()` asks "do these contain the same text?". For text you almost always want `.equals()`.',
     'Di Java `==` bertanya "apakah ini objek yang sama persis di memori?". `.equals()` bertanya "apakah isi teksnya sama?". Untuk teks, hampir selalu yang kamu butuhkan adalah `.equals()`.',
   ),
   'java-spring/rest-controllers/rest-controller': p(
@@ -151,8 +151,8 @@ export const primers: Record<string, Primer> = {
     'Controller menerima request HTTP. Di sebuah API kamu mengembalikan data (JSON), bukan halaman web, dan `@RestController` adalah annotation untuk itu.',
   ),
   'java-spring/spring-boot-basics/constructor-injection': p(
-    'Spring can hand a class what it needs in three ways. The recommended one is to ask for it in the constructor, so the class is complete the moment it is created.',
-    'Spring bisa memberikan apa yang dibutuhkan sebuah class dengan tiga cara. Yang direkomendasikan adalah memintanya lewat constructor, sehingga class itu sudah lengkap begitu dibuat.',
+    'Spring can hand a class what it needs in three ways. The recommended one asks for it in the constructor, so the class is complete right when Spring creates it.',
+    'Spring bisa memberikan apa yang dibutuhkan sebuah class dengan tiga cara. Cara terbaik memintanya lewat constructor, sehingga class itu sudah lengkap begitu Spring membuatnya.',
   ),
   'java-spring/java-basics/integer-division': p(
     'In Java, dividing two whole numbers (`int`) gives a whole number: the decimal part is cut off, not rounded.',
@@ -172,7 +172,7 @@ export const primers: Record<string, Primer> = {
   ),
   'java-spring/validation/notblank-vs-notnull': p(
     'Validation annotations check incoming data before your code uses it. Three similar ones differ in how strict they are about empty text.',
-    'Annotation validasi memeriksa data masuk sebelum dipakai kodemu. Tiga annotation yang mirip berbeda dalam seberapa ketat mereka terhadap teks kosong.',
+    'Annotation validasi memeriksa data masuk sebelum kodemu memakainya. Tiga annotation yang mirip berbeda dalam seberapa ketat mereka terhadap teks kosong.',
   ),
   'java-spring/data-access/derived-queries': p(
     'In Spring Data you can get a database query just by naming a method in a repository interface, such as `findByEmail`. Spring reads the name and builds the query.',
@@ -188,8 +188,8 @@ export const primers: Record<string, Primer> = {
     'Situs web tidak boleh menyimpan password aslimu. Ia menyimpan versi acak (hash) dan membandingkan versi acak itu saat kamu login.',
   ),
   'security/input-validation/validate-server-side': p(
-    'Anything a user types or sends can be changed by an attacker, even if your web form looked safe. The server must check it again.',
-    'Apa pun yang diketik atau dikirim pengguna bisa diubah penyerang, walaupun form web-mu tampak aman. Server harus memeriksanya lagi.',
+    'An attacker can change anything a user types or sends, even if your web form looked safe. The server must check it again.',
+    'Penyerang bisa mengubah apa pun yang pengguna ketik atau kirim, walaupun form web-mu tampak aman. Server harus memeriksanya lagi.',
   ),
   'security/cors/not-an-auth-mechanism': p(
     'Browsers stop a web page from reading data from a different website unless that site agrees. CORS is how a server says who it agrees with.',
@@ -200,8 +200,8 @@ export const primers: Record<string, Primer> = {
     'Server bisa mengirim instruksi tambahan di setiap respons (HTTP header) yang membuat browser bekerja lebih aman. `helmet` memasang sekelompok header yang baik untukmu.',
   ),
   'security/secrets/hardcoded': p(
-    'A secret (password, API key, signing key) written in your source code is copied into git history and every build. Secrets belong outside the code.',
-    'Rahasia (password, API key, kunci penandatangan) yang ditulis di kode sumber akan tersalin ke riwayat git dan setiap build. Rahasia harus berada di luar kode.',
+    'A secret (password, API key, signing key) written in your source code enters git history and every build. Secrets belong outside the code.',
+    'Rahasia (password, API key, kunci penandatangan) di dalam kode sumber akan masuk ke riwayat git dan setiap build. Rahasia harus berada di luar kode.',
   ),
   'security/owasp-api-top-10/unrestricted-resource': p(
     'OWASP publishes a list of the most common API weaknesses. One of them is letting a client ask for too much at once, which can overload your server.',
@@ -239,10 +239,10 @@ export const primers: Record<string, Primer> = {
   ),
   'messaging/why-brokers/sync-vs-async': p(
     '"Synchronous" means the caller waits for the result. "Asynchronous" means it hands the job off and carries on. Slow jobs such as sending email are good candidates for async.',
-    '"Synchronous" berarti pemanggil menunggu hasilnya. "Asynchronous" berarti ia menyerahkan tugas lalu melanjutkan. Tugas lambat seperti mengirim email cocok dibuat async.',
+    '"Synchronous" berarti pemanggil menunggu hasilnya. "Asynchronous" berarti ia menyerahkan tugas lalu melanjutkan. Tugas lambat seperti mengirim email cocok berjalan secara async.',
   ),
   'messaging/rabbitmq/publish-to-exchange': p(
-    'RabbitMQ has two parts that beginners mix up: the exchange (where messages arrive and are routed) and the queue (where they wait to be processed).',
-    'RabbitMQ punya dua bagian yang sering tertukar oleh pemula: exchange (tempat pesan tiba dan diarahkan) dan queue (tempat pesan menunggu diproses).',
+    'RabbitMQ has two parts that beginners mix up: the exchange (where messages arrive and get routing) and the queue (where they wait for processing).',
+    'RabbitMQ punya dua bagian yang sering tertukar oleh pemula: exchange (tempat pesan tiba dan mendapat rute) dan queue (tempat pesan menunggu giliran).',
   ),
 };
